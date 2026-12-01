@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fluxo Turista | Hub Conversão Itacaré</title>
+  <title>Simulador Turista | Hub Conversão Itacaré</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -26,255 +26,245 @@
     </div>
   </nav>
 
-  <main class="container py-4 py-lg-5">
-    <div class="row g-4 align-items-start">
-      <!-- Guia & Simulador de Contexto -->
-      <div class="col-lg-5">
-        <div class="section-label mb-2">Experiência do Cliente Final</div>
-        <h1 class="h2 fw-bold mb-2">Fluxo do Turista</h1>
-        <p class="text-secondary mb-3">Tudo o que você confirmar aqui entra imediatamente no <strong>Painel do Parceiro</strong> e reduz as vagas em tempo real.</p>
-
-        <div class="feature-card p-3 p-md-4 mb-3">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="fw-semibold small text-uppercase text-brand">Contexto do Scan (Simulador)</span>
-            <div class="btn-group btn-group-sm" role="group" aria-label="Idioma">
-              <button type="button" class="btn btn-outline-secondary active" data-lang="pt">PT</button>
-              <button type="button" class="btn btn-outline-secondary" data-lang="en">EN</button>
-              <button type="button" class="btn btn-outline-secondary" data-lang="es">ES</button>
-            </div>
-          </div>
-
-          <label class="form-label small text-secondary mb-1">Ponto físico escaneado</label>
-          <select id="simQrSelect" class="form-select form-select-sm mb-2"></select>
-          <div class="small bg-light border rounded-3 p-2 mb-2" id="simQrDebug"></div>
-          <div class="d-flex gap-2">
-            <button type="button" class="btn btn-sm btn-outline-secondary flex-grow-1" id="btnSimulateNewScan">
-              <i class="bi bi-qr-code-scan me-1"></i>Registrar novo scan
-            </button>
-            <a href="/parceiro.html" class="btn btn-sm btn-outline-dark">Editar destino no painel</a>
-          </div>
+  <main class="container py-3 py-lg-4">
+    <!-- Barra limpa de exibição para o lead -->
+    <div class="mx-auto mb-3" style="max-width: 780px;">
+      <div class="feature-card p-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2 flex-grow-1" style="min-width: 220px;">
+          <span class="small fw-semibold text-secondary text-nowrap"><i class="bi bi-geo-alt text-brand me-1"></i>Origem:</span>
+          <select id="simQrSelect" class="form-select form-select-sm" style="max-width: 270px;"></select>
         </div>
-
-        <div class="feature-card p-3 p-md-4 mb-3">
-          <div class="fw-semibold mb-3">O que acontece nos bastidores</div>
-          <div class="d-flex gap-3 mb-2"><span class="step-pill">1</span><div class="small text-secondary"><strong class="text-dark">Roteamento `/q/:slug`:</strong> identifica o balcão/placa e carrega a campanha ativa sem reimprimir QR.</div></div>
-          <div class="d-flex gap-3 mb-2"><span class="step-pill">2</span><div class="small text-secondary"><strong class="text-dark">Vagas ao vivo:</strong> bloqueia horários esgotados e subtrai reservas já confirmadas.</div></div>
-          <div class="d-flex gap-3 mb-2"><span class="step-pill">3</span><div class="small text-secondary"><strong class="text-dark">Hold PIX (15 min):</strong> trava a vaga temporariamente e confirma via webhook (ou fallback WhatsApp).</div></div>
-          <div class="d-flex gap-3"><span class="step-pill">4</span><div class="small text-secondary"><strong class="text-dark">Voucher &amp; Agenda:</strong> gera QR de check-in e arquivo <code>.ics</code> para o calendário do turista.</div></div>
-        </div>
-
-        <div class="alert alert-info small mb-0">
-          <i class="bi bi-lightbulb me-1"></i><strong>Dica de demo:</strong> no <a href="/parceiro.html" class="alert-link">Painel Parceiro</a>, troque o destino de <em>Balcão Pousada Vila Mar</em> para <em>Promoção 3 Aulas</em> ou <em>WhatsApp</em> e volte aqui para ver a mudança instantânea.
+        <div class="d-flex align-items-center gap-2">
+          <div class="btn-group btn-group-sm" role="group" aria-label="Idioma">
+            <button type="button" class="btn btn-outline-secondary active" data-lang="pt">PT</button>
+            <button type="button" class="btn btn-outline-secondary" data-lang="en">EN</button>
+            <button type="button" class="btn btn-outline-secondary" data-lang="es">ES</button>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-secondary" id="btnToggleBackstage" title="Mostrar/ocultar detalhes técnicos">
+            <i class="bi bi-sliders me-1"></i><span class="d-none d-sm-inline">Bastidores</span>
+          </button>
         </div>
       </div>
 
-      <!-- Mobile Viewport -->
-      <div class="col-lg-7">
-        <div class="phone-shell">
-          <div class="phone-head">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-              <div>
-                <div class="small text-white-50 mb-1"><i class="bi bi-geo-alt-fill me-1"></i><span id="phOrigin">QR: Balcão Pousada Vila Mar</span></div>
-                <h2 class="h4 fw-bold mb-1" id="phTitle">Aula de Surf - Tiririca</h2>
-                <div class="small text-white-50" id="phMeta">90 min • Quiosque Tiririca</div>
-              </div>
-              <span class="badge glass text-white" id="phLangBadge">PT</span>
-            </div>
-            <div class="progress mt-3" style="height:6px;background:rgba(255,255,255,.22)">
-              <div id="prog" class="progress-bar bg-white" style="width:25%"></div>
-            </div>
-            <div class="d-flex justify-content-between small text-white-50 mt-2" id="stepLabels">
-              <span>1. Horário</span><span>2. Dados</span><span>3. PIX</span><span>4. Voucher</span>
-            </div>
-          </div>
-
-          <div class="p-3 p-md-4">
-            <!-- Fallback WhatsApp View (quando destino do QR = whatsapp) -->
-            <section id="whatsappFallbackBox" class="d-none text-center py-3">
-              <div class="icon-badge mx-auto mb-3" style="width:60px;height:60px;font-size:1.8rem"><i class="bi bi-whatsapp"></i></div>
-              <h3 class="h5 fw-bold mb-2">Atendimento Direto no WhatsApp</h3>
-              <p class="small text-secondary mb-3">Este QR foi configurado no Painel do Parceiro em modo <strong>Fallback WhatsApp</strong> com origem rastreada.</p>
-              <div class="bg-light border rounded-3 p-3 text-start small mb-3" id="waFallbackPreview"></div>
-              <a id="waFallbackLink" target="_blank" class="btn btn-success w-100 py-2 mb-2"><i class="bi bi-whatsapp me-2"></i>Abrir conversa com origem</a>
-              <button type="button" class="btn btn-outline-secondary btn-sm w-100" id="btnSwitchToBooking">Ver agenda online mesmo assim</button>
-            </section>
-
-            <!-- STEP 1: Serviço + Data + Horário -->
-            <section class="step active" id="step1">
-              <div id="catalogPickerWrap" class="mb-3">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                  <span class="fw-semibold small" data-i18n="chooseExp">Experiência selecionada</span>
-                  <button type="button" class="btn btn-link btn-sm p-0 text-brand text-decoration-none" id="btnToggleCatalog">Trocar serviço</button>
-                </div>
-                <div id="catalogList" class="d-flex flex-column gap-2 mb-2 d-none"></div>
-              </div>
-
-              <div class="card border-0 bg-light mb-3">
-                <div class="card-body">
-                  <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="badge text-bg-success" id="svcCategoryBadge">Experiência</span>
-                    <span class="small fw-semibold text-dark" id="svcPriceSummary">Sinal R$ 40 • Total R$ 140</span>
-                  </div>
-                  <div class="fw-semibold mb-1" id="svcDesc">Aula iniciante com instrutor local.</div>
-                  <div class="small text-secondary"><i class="bi bi-shield-check text-brand me-1"></i><span id="svcPolicy">Reagendamento gratuito.</span></div>
-                </div>
-              </div>
-
-              <div class="mb-3">
-                <div class="fw-semibold small mb-2" data-i18n="chooseDate">Escolha o dia</div>
-                <div class="row g-2" id="datePills"></div>
-              </div>
-
-              <div class="mb-3">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                  <span class="fw-semibold small" data-i18n="chooseSlot">Horários disponíveis</span>
-                  <span class="small text-secondary" id="slotCapacityHint">Vagas em tempo real</span>
-                </div>
-                <div class="row g-2" id="slots"></div>
-              </div>
-
-              <button type="button" class="btn btn-brand w-100 py-2 fw-semibold" id="btn1" disabled data-i18n="continue">Continuar</button>
-            </section>
-
-            <!-- STEP 2: Dados do Turista -->
-            <section class="step" id="step2">
-              <div class="fw-semibold mb-3" data-i18n="yourData">Seus dados para o voucher</div>
-              <div class="mb-2">
-                <label class="form-label small fw-medium" data-i18n="nameLabel">Nome completo *</label>
-                <input id="tName" class="form-control" value="Marina Silva" placeholder="Seu nome">
-              </div>
-              <div class="mb-2">
-                <label class="form-label small fw-medium">WhatsApp *</label>
-                <input id="tWa" class="form-control" value="(73) 99111-2233" placeholder="(73) 99999-9999">
-              </div>
-              <div class="mb-2">
-                <label class="form-label small fw-medium" data-i18n="peopleLabel">Quantidade de pessoas</label>
-                <select id="tQty" class="form-select"></select>
-              </div>
-              <div class="mb-3">
-                <label class="form-label small fw-medium" data-i18n="obsLabel">Observação (opcional)</label>
-                <input id="tObs" class="form-control" placeholder="Ex.: primeira aula, altura/peso, ponto de encontro">
-              </div>
-
-              <div class="bg-light border rounded-3 p-3 small mb-3">
-                <div class="d-flex justify-content-between mb-1">
-                  <span class="text-secondary">Total da experiência</span>
-                  <strong id="step2Total">R$ 280</strong>
-                </div>
-                <div class="d-flex justify-content-between mb-1">
-                  <span class="text-secondary">Sinal agora (PIX)</span>
-                  <strong class="text-brand" id="step2Deposit">R$ 80</strong>
-                </div>
-                <div class="d-flex justify-content-between">
-                  <span class="text-secondary">Saldo no local</span>
-                  <span id="step2Balance">R$ 200</span>
-                </div>
-              </div>
-
-              <div class="d-flex gap-2">
-                <button type="button" class="btn btn-outline-secondary w-50" onclick="goStep(1)" data-i18n="back">Voltar</button>
-                <button type="button" class="btn btn-brand w-50 fw-semibold" id="btnToPay" data-i18n="toCheckout">Ir para pagamento</button>
-              </div>
-            </section>
-
-            <!-- STEP 3: Hold PIX + Resumo -->
-            <section class="step" id="step3">
-              <div class="d-flex justify-content-between align-items-center mb-3">
-                <div class="fw-semibold" data-i18n="summary">Confirme sua vaga</div>
-                <span class="hold-pill"><i class="bi bi-hourglass-split"></i>Hold <span id="holdTimer">14:59</span></span>
-              </div>
-
-              <div class="card border-0 bg-light mb-3">
-                <div class="card-body p-2 px-3">
-                  <table class="table table-sm mb-0 small">
-                    <tbody>
-                      <tr><td class="text-secondary">Serviço</td><td class="text-end fw-semibold" id="rSvc">-</td></tr>
-                      <tr><td class="text-secondary">Data &amp; Horário</td><td class="text-end fw-semibold" id="rWhen">-</td></tr>
-                      <tr><td class="text-secondary">Cliente</td><td class="text-end fw-semibold" id="rName">-</td></tr>
-                      <tr><td class="text-secondary">Pessoas</td><td class="text-end fw-semibold" id="rQty">-</td></tr>
-                      <tr><td class="text-secondary">Sinal PIX</td><td class="text-end fw-bold text-brand" id="rDeposit">-</td></tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              <div class="pix-box mb-3">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                  <span class="fw-semibold small"><i class="bi bi-qr-code me-1 text-brand"></i>PIX Instantâneo (Simulação)</span>
-                  <span class="badge text-bg-success">Baixa automática</span>
-                </div>
-                <div class="d-flex align-items-center gap-3">
-                  <div class="qr-frame p-2" id="pixQrBox"></div>
-                  <div class="small flex-grow-1">
-                    <div class="text-secondary mb-1">Escaneie ou copie o código PIX:</div>
-                    <div class="input-group input-group-sm mb-2">
-                      <input type="text" class="form-control font-monospace" id="pixCodeInput" readonly value="00020126580014BR.GOV.BCB.PIX...">
-                      <button class="btn btn-outline-secondary" type="button" id="btnCopyPix"><i class="bi bi-clipboard"></i></button>
-                    </div>
-                    <div class="text-secondary" style="font-size:.72rem;">Ao aprovar, o webhook confirma a vaga na hora.</div>
-                  </div>
-                </div>
-              </div>
-
-              <div id="checkoutError" class="alert alert-danger small d-none mb-2"></div>
-
-              <div class="d-grid gap-2">
-                <button type="button" class="btn btn-success py-2 fw-semibold" id="btnSimulatePix">
-                  <i class="bi bi-check-circle me-1"></i>Simular PIX aprovado (confirmar agora)
-                </button>
-                <div class="d-flex gap-2">
-                  <button type="button" class="btn btn-outline-secondary w-50" onclick="goStep(2)">Voltar</button>
-                  <button type="button" class="btn btn-outline-success w-50" id="btnFallbackWa">
-                    <i class="bi bi-whatsapp me-1"></i>Pagar via WhatsApp
-                  </button>
-                </div>
-              </div>
-            </section>
-
-            <!-- STEP 4: Voucher Digital -->
-            <section class="step" id="step4">
-              <div class="text-center py-2">
-                <div class="rounded-circle bg-success-subtle text-success d-inline-grid mb-2" style="width:64px;height:64px;place-items:center;font-size:1.8rem"><i class="bi bi-check-lg"></i></div>
-                <h3 class="h4 fw-bold mb-1" id="vTitle">Reserva confirmada!</h3>
-                <p class="text-secondary small mb-3" id="vSubtitle">Sua vaga já aparece ao vivo no Painel do Parceiro.</p>
-              </div>
-
-              <div class="border rounded-4 p-3 bg-light mb-3">
-                <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
-                  <span class="fw-bold">Voucher <span id="vCode">#ITC-2048</span></span>
-                  <span class="badge text-bg-success" id="vStatusBadge">Confirmada</span>
-                </div>
-                <div class="d-flex gap-3 align-items-center">
-                  <div class="qr-frame p-2" id="voucherQrBox"></div>
-                  <div class="small">
-                    <div class="fw-semibold" id="vCustomer">Marina Silva • 2 pessoas</div>
-                    <div id="vService">Aula de Surf - Tiririca</div>
-                    <div class="text-dark fw-medium" id="vWhen">Hoje, 09:30</div>
-                    <div class="text-secondary" id="vFinance">Sinal pago: R$ 80 • Saldo: R$ 200</div>
-                  </div>
-                </div>
-                <div class="small text-secondary mt-2 pt-2 border-top d-flex justify-content-between">
-                  <span><i class="bi bi-qr-code me-1"></i>Origem: <strong id="vOrigin">Balcão Pousada Vila Mar</strong></span>
-                </div>
-              </div>
-
-              <div class="d-grid gap-2">
-                <div class="d-flex gap-2">
-                  <button type="button" class="btn btn-outline-dark w-50 btn-sm py-2" id="btnDownloadIcs">
-                    <i class="bi bi-calendar-plus me-1"></i>Salvar Agenda (.ics)
-                  </button>
-                  <a id="btnShareWa" target="_blank" class="btn btn-outline-success w-50 btn-sm py-2">
-                    <i class="bi bi-whatsapp me-1"></i>Comprovante WA
-                  </a>
-                </div>
-                <div class="d-flex gap-2">
-                  <button type="button" class="btn btn-outline-secondary w-50" id="btnResetFlow">Nova reserva</button>
-                  <a href="/parceiro.html" class="btn btn-brand w-50">Ver no Painel <i class="bi bi-arrow-right ms-1"></i></a>
-                </div>
-              </div>
-            </section>
+      <!-- Painel opcional de bastidores (oculto por padrão para exibição limpa ao lead) -->
+      <div id="backstagePanel" class="feature-card p-3 mt-2 d-none">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+          <span class="small fw-bold text-uppercase text-brand">Modo Apresentador • Bastidores do Scan</span>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-2" id="btnSimulateNewScan">
+              <i class="bi bi-qr-code-scan me-1"></i>+1 Scan
+            </button>
+            <a href="/parceiro.html" class="btn btn-xs btn-outline-dark py-0 px-2">Editar destino no painel</a>
           </div>
         </div>
+        <div class="small bg-light border rounded-3 p-2" id="simQrDebug"></div>
+      </div>
+    </div>
+
+    <!-- Simulador Mobile Centralizado -->
+    <div class="phone-shell">
+      <div class="phone-head">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div>
+            <div class="small text-white-50 mb-1"><i class="bi bi-geo-alt-fill me-1"></i><span id="phOrigin">QR: Balcão Pousada Vila Mar</span></div>
+            <h1 class="h4 fw-bold mb-1" id="phTitle">Aula de Surf - Tiririca</h1>
+            <div class="small text-white-50" id="phMeta">90 min • Quiosque Tiririca</div>
+          </div>
+          <span class="badge glass text-white" id="phLangBadge">PT</span>
+        </div>
+        <div class="progress mt-3" style="height:6px;background:rgba(255,255,255,.22)">
+          <div id="prog" class="progress-bar bg-white" style="width:25%"></div>
+        </div>
+        <div class="d-flex justify-content-between small text-white-50 mt-2" id="stepLabels">
+          <span>1. Horário</span><span>2. Dados</span><span>3. PIX</span><span>4. Voucher</span>
+        </div>
+      </div>
+
+      <div class="p-3 p-md-4">
+        <!-- Fallback WhatsApp View (quando destino do QR = whatsapp) -->
+        <section id="whatsappFallbackBox" class="d-none text-center py-3">
+          <div class="icon-badge mx-auto mb-3" style="width:60px;height:60px;font-size:1.8rem"><i class="bi bi-whatsapp"></i></div>
+          <h2 class="h5 fw-bold mb-2">Atendimento Direto no WhatsApp</h2>
+          <p class="small text-secondary mb-3">Este QR foi direcionado no Painel do Parceiro para atendimento rápido no WhatsApp com origem rastreada.</p>
+          <div class="bg-light border rounded-3 p-3 text-start small mb-3" id="waFallbackPreview"></div>
+          <a id="waFallbackLink" target="_blank" class="btn btn-success w-100 py-2 mb-2"><i class="bi bi-whatsapp me-2"></i>Abrir conversa com origem</a>
+          <button type="button" class="btn btn-outline-secondary btn-sm w-100" id="btnSwitchToBooking">Ver agenda online mesmo assim</button>
+        </section>
+
+        <!-- STEP 1: Serviço + Data + Horário -->
+        <section class="step active" id="step1">
+          <div id="catalogPickerWrap" class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-semibold small" data-i18n="chooseExp">Experiência selecionada</span>
+              <button type="button" class="btn btn-link btn-sm p-0 text-brand text-decoration-none" id="btnToggleCatalog">Trocar serviço</button>
+            </div>
+            <div id="catalogList" class="d-flex flex-column gap-2 mb-2 d-none"></div>
+          </div>
+
+          <div class="card border-0 bg-light mb-3">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge text-bg-success" id="svcCategoryBadge">Experiência</span>
+                <span class="small fw-semibold text-dark" id="svcPriceSummary">Sinal R$ 40 • Total R$ 140</span>
+              </div>
+              <div class="fw-semibold mb-1" id="svcDesc">Aula iniciante com instrutor local.</div>
+              <div class="small text-secondary"><i class="bi bi-shield-check text-brand me-1"></i><span id="svcPolicy">Reagendamento gratuito.</span></div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <div class="fw-semibold small mb-2" data-i18n="chooseDate">Escolha o dia</div>
+            <div class="row g-2" id="datePills"></div>
+          </div>
+
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-semibold small" data-i18n="chooseSlot">Horários disponíveis</span>
+              <span class="small text-secondary" id="slotCapacityHint">Vagas em tempo real</span>
+            </div>
+            <div class="row g-2" id="slots"></div>
+          </div>
+
+          <button type="button" class="btn btn-brand w-100 py-2 fw-semibold" id="btn1" disabled data-i18n="continue">Continuar</button>
+        </section>
+
+        <!-- STEP 2: Dados do Turista -->
+        <section class="step" id="step2">
+          <div class="fw-semibold mb-3" data-i18n="yourData">Seus dados para o voucher</div>
+          <div class="mb-2">
+            <label class="form-label small fw-medium" data-i18n="nameLabel">Nome completo *</label>
+            <input id="tName" class="form-control" value="Marina Silva" placeholder="Seu nome">
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-medium">WhatsApp *</label>
+            <input id="tWa" class="form-control" value="(73) 99111-2233" placeholder="(73) 99999-9999">
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-medium" data-i18n="peopleLabel">Quantidade de pessoas</label>
+            <select id="tQty" class="form-select"></select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-medium" data-i18n="obsLabel">Observação (opcional)</label>
+            <input id="tObs" class="form-control" placeholder="Ex.: primeira aula, ponto de encontro">
+          </div>
+
+          <div class="bg-light border rounded-3 p-3 small mb-3">
+            <div class="d-flex justify-content-between mb-1">
+              <span class="text-secondary">Total da experiência</span>
+              <strong id="step2Total">R$ 280</strong>
+            </div>
+            <div class="d-flex justify-content-between mb-1">
+              <span class="text-secondary">Sinal agora (PIX)</span>
+              <strong class="text-brand" id="step2Deposit">R$ 80</strong>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span class="text-secondary">Saldo no local</span>
+              <span id="step2Balance">R$ 200</span>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary w-50" onclick="goStep(1)" data-i18n="back">Voltar</button>
+            <button type="button" class="btn btn-brand w-50 fw-semibold" id="btnToPay" data-i18n="toCheckout">Ir para pagamento</button>
+          </div>
+        </section>
+
+        <!-- STEP 3: Hold PIX + Resumo -->
+        <section class="step" id="step3">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="fw-semibold" data-i18n="summary">Confirme sua vaga</div>
+            <span class="hold-pill"><i class="bi bi-hourglass-split"></i>Hold <span id="holdTimer">14:59</span></span>
+          </div>
+
+          <div class="card border-0 bg-light mb-3">
+            <div class="card-body p-2 px-3">
+              <table class="table table-sm mb-0 small">
+                <tbody>
+                  <tr><td class="text-secondary">Serviço</td><td class="text-end fw-semibold" id="rSvc">-</td></tr>
+                  <tr><td class="text-secondary">Data &amp; Horário</td><td class="text-end fw-semibold" id="rWhen">-</td></tr>
+                  <tr><td class="text-secondary">Cliente</td><td class="text-end fw-semibold" id="rName">-</td></tr>
+                  <tr><td class="text-secondary">Pessoas</td><td class="text-end fw-semibold" id="rQty">-</td></tr>
+                  <tr><td class="text-secondary">Sinal PIX</td><td class="text-end fw-bold text-brand" id="rDeposit">-</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="pix-box mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-semibold small"><i class="bi bi-qr-code me-1 text-brand"></i>PIX Instantâneo</span>
+              <span class="badge text-bg-success">Confirmação na hora</span>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+              <div class="qr-frame p-2" id="pixQrBox"></div>
+              <div class="small flex-grow-1">
+                <div class="text-secondary mb-1">Escaneie ou copie o código PIX:</div>
+                <div class="input-group input-group-sm mb-2">
+                  <input type="text" class="form-control font-monospace" id="pixCodeInput" readonly value="00020126580014BR.GOV.BCB.PIX...">
+                  <button class="btn btn-outline-secondary" type="button" id="btnCopyPix"><i class="bi bi-clipboard"></i></button>
+                </div>
+                <div class="text-secondary" style="font-size:.72rem;">Pagamento aprovado libera seu voucher imediatamente.</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="checkoutError" class="alert alert-danger small d-none mb-2"></div>
+
+          <div class="d-grid gap-2">
+            <button type="button" class="btn btn-success py-2 fw-semibold" id="btnSimulatePix">
+              <i class="bi bi-check-circle me-1"></i>Confirmar pagamento PIX
+            </button>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-outline-secondary w-50" onclick="goStep(2)">Voltar</button>
+              <button type="button" class="btn btn-outline-success w-50" id="btnFallbackWa">
+                <i class="bi bi-whatsapp me-1"></i>Via WhatsApp
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 4: Voucher Digital -->
+        <section class="step" id="step4">
+          <div class="text-center py-2">
+            <div class="rounded-circle bg-success-subtle text-success d-inline-grid mb-2" style="width:64px;height:64px;place-items:center;font-size:1.8rem"><i class="bi bi-check-lg"></i></div>
+            <h2 class="h4 fw-bold mb-1" id="vTitle">Reserva confirmada!</h2>
+            <p class="text-secondary small mb-3" id="vSubtitle">Apresente este voucher no ponto de encontro.</p>
+          </div>
+
+          <div class="border rounded-4 p-3 bg-light mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+              <span class="fw-bold">Voucher <span id="vCode">#ITC-2048</span></span>
+              <span class="badge text-bg-success" id="vStatusBadge">Confirmada</span>
+            </div>
+            <div class="d-flex gap-3 align-items-center">
+              <div class="qr-frame p-2" id="voucherQrBox"></div>
+              <div class="small">
+                <div class="fw-semibold" id="vCustomer">Marina Silva • 2 pessoas</div>
+                <div id="vService">Aula de Surf - Tiririca</div>
+                <div class="text-dark fw-medium" id="vWhen">Hoje, 09:30</div>
+                <div class="text-secondary" id="vFinance">Sinal pago: R$ 80 • Saldo: R$ 200</div>
+              </div>
+            </div>
+            <div class="small text-secondary mt-2 pt-2 border-top d-flex justify-content-between">
+              <span><i class="bi bi-qr-code me-1"></i>Origem: <strong id="vOrigin">Balcão Pousada Vila Mar</strong></span>
+            </div>
+          </div>
+
+          <div class="d-grid gap-2">
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-outline-dark w-50 btn-sm py-2" id="btnDownloadIcs">
+                <i class="bi bi-calendar-plus me-1"></i>Salvar Agenda (.ics)
+              </button>
+              <a id="btnShareWa" target="_blank" class="btn btn-outline-success w-50 btn-sm py-2">
+                <i class="bi bi-whatsapp me-1"></i>Comprovante WA
+              </a>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-outline-secondary w-50" id="btnResetFlow">Nova reserva</button>
+              <a href="/parceiro.html" class="btn btn-brand w-50">Ver no Painel <i class="bi bi-arrow-right ms-1"></i></a>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   </main>
@@ -333,7 +323,6 @@
       currentQrSlug = state.qrCodes[0].slug;
     }
 
-    // Registrar scan + visualização se veio de ?qr=...
     if (params.get('qr')) {
       HubStore.recordScan(currentQrSlug, 1);
       HubStore.recordView(currentQrSlug);
@@ -382,9 +371,8 @@
           ? 'Campanha: ' + svc.name
           : 'Agendamento: ' + svc.name;
       document.getElementById('simQrDebug').innerHTML = `
-        <div><strong>Slug:</strong> <code>/q/${HubStore.escapeHtml(currentQr.slug)}</code></div>
-        <div><strong>Destino configurado:</strong> ${HubStore.escapeHtml(destLabel)}</div>
-        <div><strong>UTM campaign:</strong> <code>${HubStore.escapeHtml(currentQr.utmCampaign)}</code> • <strong>Scans:</strong> ${currentQr.scans}</div>
+        <div><strong>Slug:</strong> <code>/q/${HubStore.escapeHtml(currentQr.slug)}</code> • <strong>Destino:</strong> ${HubStore.escapeHtml(destLabel)}</div>
+        <div><strong>UTM:</strong> <code>${HubStore.escapeHtml(currentQr.utmCampaign)}</code> • <strong>Scans:</strong> ${currentQr.scans}</div>
       `;
     }
 
@@ -473,7 +461,6 @@
       state = HubStore.load();
       currentQr = HubStore.getQr(state, currentQrSlug);
 
-      // Checar se o destino configurado é WhatsApp Fallback
       const isWaFallback = currentQr.destinationType === 'whatsapp' && !params.get('forceBooking');
       const waBox = document.getElementById('whatsappFallbackBox');
       if (isWaFallback && !window.__bypassWaFallback) {
@@ -481,7 +468,7 @@
         document.querySelectorAll('.step').forEach((s) => s.classList.remove('active'));
         document.getElementById('phOrigin').textContent = `QR: ${currentQr.name}`;
         document.getElementById('phTitle').textContent = state.partner.name;
-        document.getElementById('phMeta').textContent = `Destino direto WhatsApp • ${currentQr.channel}`;
+        document.getElementById('phMeta').textContent = `Atendimento direto WhatsApp • ${currentQr.channel}`;
         const msg = `Olá! Escaneiei o QR (${currentQr.name} / ${currentQr.utmCampaign}) e quero saber horários disponíveis.`;
         document.getElementById('waFallbackPreview').innerHTML = `<strong>Mensagem pré-preenchida:</strong><br>"${HubStore.escapeHtml(msg)}"`;
         document.getElementById('waFallbackLink').href = `https://wa.me/${state.partner.whatsapp}?text=${encodeURIComponent(msg)}`;
@@ -588,7 +575,7 @@
     function finishBooking(paymentMethod, status) {
       const btnPix = document.getElementById('btnSimulatePix');
       btnPix.disabled = true;
-      btnPix.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Validando confirmação...';
+      btnPix.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Confirmando...';
 
       setTimeout(() => {
         const res = HubStore.createBooking({
@@ -605,7 +592,7 @@
         });
 
         btnPix.disabled = false;
-        btnPix.innerHTML = '<i class="bi bi-check-circle me-1"></i>Simular PIX aprovado (confirmar agora)';
+        btnPix.innerHTML = '<i class="bi bi-check-circle me-1"></i>Confirmar pagamento PIX';
 
         if (!res.ok) {
           const err = document.getElementById('checkoutError');
@@ -643,7 +630,6 @@
       }, 450);
     }
 
-    // Event bindings
     document.getElementById('btn1').onclick = () => goStep(2);
     document.getElementById('btnToPay').onclick = () => goStep(3);
     document.getElementById('tQty').onchange = updateStep2Totals;
@@ -651,6 +637,10 @@
     document.getElementById('btnToggleCatalog').onclick = () => {
       catalogExpanded = !catalogExpanded;
       renderCatalog();
+    };
+
+    document.getElementById('btnToggleBackstage').onclick = () => {
+      document.getElementById('backstagePanel').classList.toggle('d-none');
     };
 
     document.getElementById('btnSimulatePix').onclick = () => finishBooking('PIX', 'Confirmada');

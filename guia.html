@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guia Interno &amp; Playbook | Hub Conversão Itacaré</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/styles.css" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg border-bottom sticky-top">
+    <div class="container py-1">
+      <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="/">
+        <span class="brand-mark"><i class="bi bi-qr-code"></i></span>
+        <span>Hub Conversão <span class="text-secondary fw-normal">/ Guia Interno</span></span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="nav">
+        <div class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+          <a class="nav-link" href="/">Home (Lead)</a>
+          <a class="nav-link" href="/turista.html">Simulador</a>
+          <a class="nav-link" href="/parceiro.html">Painel Parceiro</a>
+          <a class="nav-link" href="/qr.html">QR Físico</a>
+          <a class="btn btn-sm btn-outline-dark ms-lg-2" href="/crm.html"><i class="bi bi-people me-1"></i>CRM</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4 py-lg-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div>
+        <div class="section-label mb-1">Uso Interno • Operação &amp; Pré-venda</div>
+        <h1 class="h2 fw-bold mb-1">Guia do Hub Conversão Itacaré</h1>
+        <p class="text-secondary mb-0">Roteiro de reunião, controles da demo, alertas de campo e trilha dos documentos do projeto.</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-sm btn-outline-danger" id="btnResetDemo">
+          <i class="bi bi-arrow-counterclockwise me-1"></i>Resetar dados demo
+        </button>
+        <a href="/turista.html?qr=surf-tiririca-balcao" class="btn btn-sm btn-brand">
+          <i class="bi bi-phone me-1"></i>Abrir Simulador para Lead
+        </a>
+      </div>
+    </div>
+
+    <!-- Estado atual da demo -->
+    <section class="feature-card p-3 mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="d-flex flex-wrap align-items-center gap-4">
+          <div class="d-flex align-items-center gap-2">
+            <span class="live-pulse"></span>
+            <span class="small fw-semibold">Estado atual da demo</span>
+          </div>
+          <div class="small text-secondary"><strong class="text-dark" id="gKpiScans">-</strong> scans</div>
+          <div class="small text-secondary"><strong class="text-dark" id="gKpiBookings">-</strong> reservas</div>
+          <div class="small text-secondary"><strong class="text-brand" id="gKpiConv">-</strong> conversão</div>
+          <div class="small text-secondary"><strong class="text-dark" id="gKpiRev">-</strong> em sinais</div>
+        </div>
+        <span class="small text-secondary">Resete antes de cada nova reunião com lead</span>
+      </div>
+    </section>
+
+    <!-- Roteiro + Oferta Piloto -->
+    <section class="row g-3 mb-4">
+      <div class="col-lg-7">
+        <div class="feature-card p-4 h-100">
+          <div class="section-label mb-2">Roteiro de Reunião (10 minutos)</div>
+          <h2 class="h5 fw-bold mb-3">Sequência recomendada com o lead</h2>
+          <div class="d-flex flex-column gap-3">
+            <div class="d-flex gap-3"><span class="step-pill">1</span><div><div class="fw-semibold">Diagnóstico da dor <span class="text-secondary fw-normal">(2 min)</span></div><div class="small text-secondary">WhatsApp congestionado, no-show, cliente que some no orçamento e QR impresso desatualizado.</div></div></div>
+            <div class="d-flex gap-3"><span class="step-pill">2</span><div><div class="fw-semibold">Peça física + Simulador <span class="text-secondary fw-normal">(3 min)</span></div><div class="small text-secondary">Mostre <code>/qr.html</code> e clique em <strong>Simular Scan</strong> para abrir <code>/turista.html</code>. Faça uma reserva até o voucher <code>#ITC</code>.</div></div></div>
+            <div class="d-flex gap-3"><span class="step-pill">3</span><div><div class="fw-semibold">Painel do Parceiro <span class="text-secondary fw-normal">(3 min)</span></div><div class="small text-secondary">Em <code>/parceiro.html</code>, mostre a reserva recém-criada, o ranking por ponto físico e troque o destino do QR sem reimprimir.</div></div></div>
+            <div class="d-flex gap-3"><span class="step-pill">4</span><div><div class="fw-semibold">Fechamento + Roadmap <span class="text-secondary fw-normal">(2 min)</span></div><div class="small text-secondary">Proponha piloto de 30 dias e use a aba <strong>Roadmap</strong> para votar e anotar o que o parceiro mais valoriza.</div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="feature-card p-4 h-100">
+          <div class="section-label mb-2">Escopo Seguro</div>
+          <h2 class="h5 fw-bold mb-2">O que vender no Piloto (30 dias)</h2>
+          <ul class="small text-secondary mb-3 ps-3 d-flex flex-column gap-1">
+            <li>1 a 3 QRs físicos fixos (balcão, recepção ou placa) com destino editável.</li>
+            <li>Página mobile leve para 1–2 serviços principais com vagas e sinal.</li>
+            <li>Confirmação por PIX ou fallback assistido no WhatsApp + voucher.</li>
+            <li>Visibilidade semanal de scans, reservas e origem física.</li>
+          </ul>
+          <div class="alert alert-warning small mb-0">
+            <i class="bi bi-shield-check me-1"></i><strong>Não prometer no piloto:</strong> app nativo, split bancário automático, integrações ilimitadas ou automação total sem antes validar uso real.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Alertas de Campo + Expansão -->
+    <section class="row g-3 mb-4">
+      <div class="col-lg-6">
+        <div class="feature-card p-4 h-100">
+          <div class="section-label mb-2">Atenção em Campo</div>
+          <h2 class="h5 fw-bold mb-3">Pontos cegos para evitar</h2>
+          <ul class="small text-secondary ps-3 d-flex flex-column gap-2 mb-0">
+            <li><strong class="text-dark">Dados locais na demo:</strong> o estado fica no navegador (`localStorage`). Apresente no mesmo aparelho ou compartilhando tela.</li>
+            <li><strong class="text-dark">Incentivo da pousada:</strong> defina comissão clara (ex.: 10%) para a recepção manter o QR no balcão.</li>
+            <li><strong class="text-dark">Clima e sinal PIX:</strong> comece com sinal baixo (20%–30%), política clara de chuva/maré e fallback WhatsApp.</li>
+            <li><strong class="text-dark">Material resistente:</strong> na praia/orla use acrílico ou adesivo vinil (papel comum estraga rápido).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="feature-card p-4 h-100">
+          <div class="section-label mb-2">Rota de Estudo dos Documentos</div>
+          <h2 class="h5 fw-bold mb-3">Ordem recomendada dos Markdowns</h2>
+          <div class="small d-flex flex-column gap-2">
+            <div class="p-2 rounded-3 bg-light border">
+              <strong>Bloco A — Visão &amp; Tese:</strong> <code>README.md</code> → <code>docs/01-visao-produto.md</code> → <code>trilhas/01-fundamentos-do-projeto.md</code>
+            </div>
+            <div class="p-2 rounded-3 bg-light border">
+              <strong>Bloco B — Comercial &amp; Piloto:</strong> <code>docs/03-plano-comercial.md</code> → <code>05-validacao-piloto.md</code> → <code>07-pitch-comercial.md</code> → <code>08-leads-piloto.md</code> → <code>09-pre-venda-e-decisoes.md</code> → <code>templates/</code>
+            </div>
+            <div class="p-2 rounded-3 bg-light border">
+              <strong>Bloco C — Produto &amp; Tech:</strong> <code>docs/04-mvp-escopo.md</code> → <code>02-roadmap-tecnico.md</code> → <code>06-backlog-proximos-passos.md</code> → <code>trilhas/03, 04, 05</code>
+            </div>
+          </div>
+          <div class="mt-3 d-flex gap-2">
+            <a href="/crm.html" class="btn btn-sm btn-outline-dark"><i class="bi bi-people me-1"></i>Abrir CRM (Leads P1/P2)</a>
+            <a href="/parceiro.html#roadmap" class="btn btn-sm btn-outline-secondary"><i class="bi bi-kanban me-1"></i>Abrir Quadro Roadmap</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/hub-store.js"></script>
+  <script>
+    function renderGuideStats() {
+      const m = HubStore.getMetrics(HubStore.load());
+      document.getElementById('gKpiScans').textContent = m.totalScans;
+      document.getElementById('gKpiBookings').textContent = m.totalBookings;
+      document.getElementById('gKpiConv').textContent = m.conversionPct + '%';
+      document.getElementById('gKpiRev').textContent = HubStore.formatBRL(m.depositRevenue);
+    }
+
+    document.getElementById('btnResetDemo').onclick = () => {
+      HubStore.reset();
+      renderGuideStats();
+      alert('Dados da demo resetados para o estado inicial.');
+    };
+
+    window.addEventListener('storage', renderGuideStats);
+    renderGuideStats();
+  </script>
+</body>
+</html>
