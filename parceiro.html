@@ -3,51 +3,78 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Painel Parceiro - Hub Conversão</title>
+  <title>Painel Parceiro | Hub Conversão</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="/styles.css" rel="stylesheet">
 </head>
-<body class="bg-light">
-  <nav class="navbar bg-white border-bottom"><div class="container-fluid px-3 px-md-4">
-    <a class="navbar-brand fw-semibold" href="/">Hub Conversão <span class="text-secondary fw-normal">/ Parceiro</span></a>
-    <div class="d-flex gap-2"><button class="btn btn-outline-secondary btn-sm" onclick="simulateScan()">Simular scan</button><button class="btn btn-primary btn-sm" onclick="saveQr()">Salvar QR</button></div>
-  </div></nav>
+<body>
+  <nav class="navbar border-bottom sticky-top">
+    <div class="container-fluid px-3 px-lg-4 py-1">
+      <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="/"><span class="brand-mark"><i class="bi bi-qr-code"></i></span>Hub Conversão <span class="text-secondary fw-normal d-none d-sm-inline">/ Painel Parceiro</span></a>
+      <div class="d-flex gap-2">
+        <button class="btn btn-sm btn-outline-secondary" onclick="simulateScan()"><i class="bi bi-qr-code-scan me-1"></i>Simular scan</button>
+        <button class="btn btn-sm btn-brand" onclick="saveQr()"><i class="bi bi-check2 me-1"></i>Salvar QR</button>
+      </div>
+    </div>
+  </nav>
 
-  <main class="container-fluid px-3 px-md-4 py-4">
-    <div class="mb-3">
-      <h1 class="h4 mb-0">Surf Tiririca Escola</h1>
-      <div class="text-secondary small">Demo de painel para pré-venda. Dados simulados.</div>
+  <main class="container-fluid px-3 px-lg-4 py-4">
+    <div class="row g-3 mb-3 align-items-end">
+      <div class="col-md-8">
+        <div class="section-label mb-1">Demo 2</div>
+        <h1 class="h3 mb-1">Surf Tiririca Escola</h1>
+        <div class="text-secondary small">Painel simulado para pré-venda: reservas, origem do QR e destino dinâmico.</div>
+      </div>
+      <div class="col-md-4 text-md-end"><span class="badge bg-brand-soft text-brand px-3 py-2"><i class="bi bi-circle-fill me-1" style="font-size:.45rem;vertical-align:middle"></i>QR ativo</span></div>
     </div>
 
     <div class="row g-3 mb-3">
-      <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="text-secondary small">Scans hoje</div><div class="fs-3 fw-semibold" id="kScans">37</div></div></div></div>
-      <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="text-secondary small">Confirmadas</div><div class="fs-3 fw-semibold" id="kBookings">8</div></div></div></div>
-      <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="text-secondary small">Conversão</div><div class="fs-3 fw-semibold" id="kConv">21.6%</div></div></div></div>
-      <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="text-secondary small">Receita sinal</div><div class="fs-3 fw-semibold" id="kRev">R$ 240</div></div></div></div>
+      <div class="col-6 col-xl-3"><div class="kpi"><div class="label">Scans hoje</div><div class="value" id="kScans">37</div><div class="small text-secondary">+3 últimos 5 min</div></div></div>
+      <div class="col-6 col-xl-3"><div class="kpi"><div class="label">Confirmadas</div><div class="value" id="kBookings">8</div><div class="small text-success"><i class="bi bi-arrow-up-short"></i>piloto ativo</div></div></div>
+      <div class="col-6 col-xl-3"><div class="kpi"><div class="label">Conversão</div><div class="value" id="kConv">21.6%</div><div class="small text-secondary">scan → reserva</div></div></div>
+      <div class="col-6 col-xl-3"><div class="kpi"><div class="label">Receita sinal</div><div class="value" id="kRev">R$ 240</div><div class="small text-secondary">simulada</div></div></div>
     </div>
 
     <div class="row g-3">
-      <div class="col-lg-8">
-        <div class="card h-100"><div class="card-body">
-          <div class="fw-semibold mb-2">Reservas recentes</div>
-          <div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>Cliente</th><th>Horário</th><th>Origem</th><th>Status</th></tr></thead><tbody id="rows">
-            <tr><td>Marina Silva</td><td>09:30</td><td>Pousada Vila Mar</td><td><span class="badge text-bg-success">Confirmada</span></td></tr>
-            <tr><td>João Pedro</td><td>13:30</td><td>Placa Praia</td><td><span class="badge text-bg-warning">Pendente</span></td></tr>
-            <tr><td>Ana Costa</td><td>16:30</td><td>Recepção Hostel</td><td><span class="badge text-bg-success">Confirmada</span></td></tr>
-          </tbody></table></div>
-        </div></div>
+      <div class="col-xl-8">
+        <div class="feature-card h-100">
+          <div class="p-3 p-md-4 border-bottom d-flex justify-content-between align-items-center">
+            <div><div class="fw-semibold">Reservas recentes</div><div class="small text-secondary">Origem rastreada por QR/local</div></div>
+            <span class="badge text-bg-light">Hoje</span>
+          </div>
+          <div class="table-responsive p-2 p-md-3">
+            <table class="table align-middle mb-0">
+              <thead><tr class="small text-secondary"><th>Cliente</th><th>Horário</th><th>Origem QR</th><th>Canal</th><th>Status</th></tr></thead>
+              <tbody id="rows">
+                <tr><td class="fw-medium">Marina Silva</td><td>09:30</td><td>Pousada Vila Mar</td><td><span class="badge bg-light text-dark">Balcão</span></td><td><span class="badge text-bg-success">Confirmada</span></td></tr>
+                <tr><td class="fw-medium">João Pedro</td><td>13:30</td><td>Placa Praia</td><td><span class="badge bg-light text-dark">Praia</span></td><td><span class="badge text-bg-warning">Pendente</span></td></tr>
+                <tr><td class="fw-medium">Ana Costa</td><td>16:30</td><td>Recepção Hostel</td><td><span class="badge bg-light text-dark">Recepção</span></td><td><span class="badge text-bg-success">Confirmada</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
-      <div class="col-lg-4">
-        <div class="card h-100"><div class="card-body">
-          <div class="fw-semibold mb-2">QR fixo dinâmico</div>
-          <div class="small text-secondary mb-2">Slug: <code>h.itacare.app/q/surf-tiririca-balcao</code></div>
-          <label class="form-label small">Destino ativo</label>
-          <select id="dest" class="form-select form-select-sm mb-2"><option value="booking">Página de reserva - Aula de surf</option><option value="promo">Promoção - Pacote 3 aulas</option><option value="whats">Fallback WhatsApp</option></select>
-          <label class="form-label small">UTM campaign</label><input id="utm" class="form-control form-control-sm mb-2" value="verao-itacare-2026">
-          <label class="form-label small">Local físico</label><input id="place" class="form-control form-control-sm mb-2" value="Balcão Pousada Vila Mar">
-          <div class="small">Status: <span id="qrStatus" class="text-success fw-semibold">Ativo</span></div>
-          <div class="alert alert-primary py-2 small mt-3 mb-0">Argumento: "Você não reimprime a placa. Troca a oferta quando quiser."</div>
-        </div></div>
+      <div class="col-xl-4">
+        <div class="feature-card h-100 p-3 p-md-4">
+          <div class="fw-semibold mb-1">QR fixo dinâmico</div>
+          <div class="small text-secondary mb-3">Mesmo QR impresso, destino editável. Ideal para balcão, quarto ou placa.</div>
+          <div class="bg-light border rounded-3 p-3 mb-3 small">
+            <div class="text-secondary">Slug</div>
+            <div class="fw-semibold text-break">h.itacare.app/q/surf-tiririca-balcao</div>
+          </div>
+          <label class="form-label small fw-semibold">Destino ativo</label>
+          <select id="dest" class="form-select mb-2"><option value="booking">Página de reserva - Aula de surf</option><option value="promo">Promoção - Pacote 3 aulas</option><option value="whats">Fallback WhatsApp</option></select>
+          <label class="form-label small fw-semibold">UTM campaign</label>
+          <input id="utm" class="form-control mb-2" value="verao-itacare-2026">
+          <label class="form-label small fw-semibold">Local físico</label>
+          <input id="place" class="form-control mb-3" value="Balcão Pousada Vila Mar">
+          <div class="d-flex justify-content-between small mb-3"><span class="text-secondary">Status</span><span id="qrStatus" class="text-success fw-semibold">Ativo</span></div>
+          <div class="alert alert-primary small mb-0"><i class="bi bi-megaphone me-1"></i><strong>Argumento:</strong> "Você não reimprime a placa. Troca a oferta quando quiser."</div>
+        </div>
       </div>
     </div>
   </main>
@@ -60,7 +87,7 @@ function fmtConv(){return ((bookings/scans)*100).toFixed(1)+'%';}
 function renderKpis(){kScans.textContent=scans;kBookings.textContent=bookings;kConv.textContent=fmtConv();kRev.textContent='R$ '+rev;}
 function toast(msg){toastMsg.textContent=msg;bootstrap.Toast.getOrCreateInstance(document.getElementById('toast'),{delay:2200}).show();}
 function saveQr(){qrStatus.textContent='Atualizado agora';toast('Destino do QR atualizado sem trocar a peça física.');}
-function simulateScan(){scans+=3;if(Math.random()>0.45){bookings+=1;rev+=30;const names=['Lucas Lima','Beatriz Rocha','Camila Souza','Pedro Alves'];const slots=['08:00','11:00','15:00','16:30'];const tr=document.createElement('tr');tr.innerHTML=`<td>${names[Math.floor(Math.random()*names.length)]}</td><td>${slots[Math.floor(Math.random()*slots.length)]}</td><td>${place.value}</td><td><span class="badge text-bg-success">Confirmada</span></td>`;rows.prepend(tr);toast('Novo scan convertido em reserva!');}else{toast('3 novos scans registrados.');}renderKpis();}
+function simulateScan(){scans+=3;const places=['Balcão','Praia','Recepção','Quarto'];if(Math.random()>0.45){bookings+=1;rev+=30;const names=['Lucas Lima','Beatriz Rocha','Camila Souza','Pedro Alves'];const slots=['08:00','11:00','15:00','16:30'];const tr=document.createElement('tr');const pl=place.value||'Pousada Vila Mar';tr.innerHTML=`<td class="fw-medium">${names[Math.floor(Math.random()*names.length)]}</td><td>${slots[Math.floor(Math.random()*slots.length)]}</td><td>${pl}</td><td><span class="badge bg-light text-dark">${places[Math.floor(Math.random()*places.length)]}</span></td><td><span class="badge text-bg-success">Confirmada</span></td>`;rows.prepend(tr);toast('Novo scan convertido em reserva!');}else{toast('3 novos scans registrados.');}renderKpis();}
 renderKpis();
 </script>
 </body>
