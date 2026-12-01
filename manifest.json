@@ -1,0 +1,21 @@
+{
+  "name": "CRM Itacaré - Prospecção",
+  "short_name": "CRM Itacaré",
+  "description": "CRM de prospecção de negócios em Itacaré (BA)",
+  "start_url": "./crm-web.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f0a2e",
+  "theme_color": "#6366f1",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "categories": ["business", "productivity"],
+  "lang": "pt-BR"
+}
