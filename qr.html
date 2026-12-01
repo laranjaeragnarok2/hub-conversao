@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QR Físico | Hub Conversão</title>
+  <title>Estúdio QR Físico | Hub Conversão Itacaré</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -12,74 +12,218 @@
   <link href="/styles.css" rel="stylesheet">
 </head>
 <body>
-  <nav class="navbar border-bottom sticky-top">
+  <nav class="navbar border-bottom sticky-top no-print">
     <div class="container py-1">
-      <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="/"><span class="brand-mark"><i class="bi bi-qr-code"></i></span>Hub Conversão</a>
+      <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="/">
+        <span class="brand-mark"><i class="bi bi-qr-code"></i></span>
+        <span>Hub Conversão <span class="text-brand d-none d-sm-inline">Itacaré</span></span>
+      </a>
       <div class="d-flex gap-2">
+        <a class="btn btn-sm btn-outline-secondary" href="/">Início</a>
         <a class="btn btn-sm btn-outline-secondary" href="/turista.html">Turista</a>
-        <a class="btn btn-sm btn-brand" href="/parceiro.html">Parceiro</a>
+        <a class="btn btn-sm btn-brand" href="/parceiro.html">Painel Parceiro</a>
       </div>
     </div>
   </nav>
 
   <main class="container py-4 py-lg-5">
-    <div class="row g-4 mb-1">
+    <div class="row g-4 mb-4 align-items-end no-print">
       <div class="col-lg-8">
-        <div class="section-label mb-2">Demo 3</div>
+        <div class="section-label mb-2">Estúdio de Placement &amp; Impressão</div>
         <h1 class="h2 fw-bold mb-2">QR físico: material fixo, destino dinâmico</h1>
-        <p class="text-secondary mb-0">Use esses mocks para explicar onde o QR entra na operação real: balcão, quarto, recepção, placa ou parceiro. O valor está no <strong>CTA + contexto + destino editável</strong>.</p>
+        <p class="text-secondary mb-0">Selecione um ponto físico cadastrado, personalize a chamada e teste o scan ao vivo. O código impresso nunca muda; só o destino no painel.</p>
+      </div>
+      <div class="col-lg-4 d-flex justify-content-lg-end gap-2">
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="btnDownloadSvg"><i class="bi bi-download me-1"></i>Baixar QR (.svg)</button>
+        <button type="button" class="btn btn-outline-dark btn-sm" onclick="window.print()"><i class="bi bi-printer me-1"></i>Imprimir / PDF</button>
       </div>
     </div>
 
-    <div class="row g-4 mt-1">
-      <div class="col-lg-6">
-        <div class="feature-card p-4 h-100">
-          <div class="small text-uppercase text-secondary fw-semibold mb-3">Placa de balcão / recepção</div>
-          <div class="placa">
-            <span class="badge glass text-white mb-3">Pousada Vila Mar</span>
-            <h2 class="display-6 fw-bold mb-2">Reserve sua<br>aula de surf</h2>
-            <p class="mb-4" style="color:rgba(255,255,255,.85);max-width:28rem">Escaneie, escolha o horário e confirme em menos de 1 minuto. Sem baixar app.</p>
-            <div class="qr-mock" aria-label="QR code mock">
-              <span></span><span></span><span></span><span class="w"></span><span></span><span></span><span></span>
-              <span></span><span class="w"></span><span></span><span class="w"></span><span></span><span class="w"></span><span></span>
-              <span></span><span></span><span></span><span class="w"></span><span></span><span></span><span></span>
-              <span class="w"></span><span class="w"></span><span class="w"></span><span class="w"></span><span></span><span class="w"></span><span class="w"></span>
-              <span></span><span></span><span></span><span class="w"></span><span></span><span></span><span></span>
-              <span></span><span class="w"></span><span></span><span class="w"></span><span class="w"></span><span class="w"></span><span></span>
-              <span></span><span></span><span></span><span class="w"></span><span></span><span></span><span></span>
+    <!-- Barra de Customização -->
+    <section class="feature-card p-3 p-md-4 mb-4 no-print">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Ponto físico (do Painel Parceiro)</label>
+          <select id="qrSelect" class="form-select form-select-sm"></select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">Título da peça</label>
+          <input id="inpHeadline" type="text" class="form-control form-control-sm" value="Reserve sua aula de surf">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">CTA (chamada)</label>
+          <input id="inpCta" type="text" class="form-control form-control-sm" value="Aponte a câmera e garanta sua vaga">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Visual da placa</label>
+          <select id="inpTheme" class="form-select form-select-sm">
+            <option value="teal">Teal Itacaré</option>
+            <option value="light">Areia Claro</option>
+            <option value="dark">Noturno</option>
+          </select>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-3 border-top small">
+        <div class="text-secondary">
+          Destino atual: <strong class="text-dark" id="qrDestInfo">-</strong> • Slug: <code id="qrSlugInfo">-</code>
+        </div>
+        <a id="btnSimScan" href="/turista.html" class="btn btn-brand btn-sm fw-semibold">
+          <i class="bi bi-phone me-1"></i>Simular Scan deste QR (abrir como Turista)
+        </a>
+      </div>
+    </section>
+
+    <!-- 3 Formatos Físicos -->
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="feature-card p-3 p-md-4 h-100 print-only-target">
+          <div class="small text-uppercase text-secondary fw-semibold mb-3 no-print">1. Placa de balcão / acrílico A5</div>
+          <div class="placa" id="placaBox">
+            <span class="badge glass mb-3" id="placaPartnerBadge">Pousada Vila Mar</span>
+            <h2 class="h2 fw-bold mb-2" id="placaHeadline">Reserve sua aula de surf</h2>
+            <p class="small mb-4" id="placaSub" style="opacity:.86;max-width:22rem">Escaneie, veja horários com vagas em tempo real e confirme em menos de 1 minuto. Sem baixar app.</p>
+            <div class="qr-frame mb-3" id="qrSvgPlaca"></div>
+            <div>
+              <span class="badge text-bg-light px-3 py-2 border" id="placaCta"><i class="bi bi-camera me-1"></i>Aponte a câmera e garanta sua vaga</span>
             </div>
-            <div class="mt-3"><span class="badge text-bg-light px-3 py-2"><i class="bi bi-camera me-1"></i>Aponte a câmera aqui</span></div>
           </div>
         </div>
       </div>
 
-      <div class="col-lg-6">
-        <div class="feature-card p-4 h-100">
-          <div class="small text-uppercase text-secondary fw-semibold mb-3">Adesivo mesa / quarto / parceiro</div>
+      <div class="col-lg-4">
+        <div class="feature-card p-3 p-md-4 h-100 print-only-target">
+          <div class="small text-uppercase text-secondary fw-semibold mb-3 no-print">2. Adesivo mesa / quarto</div>
           <div class="sticker">
-            <div class="qr-mock mb-3" aria-label="QR code mock">
-              <span></span><span></span><span></span><span class="w"></span><span></span><span></span><span></span>
-              <span></span><span class="w"></span><span></span><span class="w"></span><span></span><span class="w"></span><span></span>
-              <span></span><span></span><span></span><span class="w"></span><span></span><span></span><span></span>
-              <span class="w"></span><span></span><span class="w"></span><span></span><span class="w"></span><span></span><span class="w"></span>
-              <span></span><span></span><span></span><span class="w"></span><span></span><span></span><span></span>
-              <span></span><span class="w"></span><span class="w"></span><span></span><span class="w"></span><span class="w"></span><span></span>
-              <span></span><span></span><span></span><span class="w"></span><span></span><span></span><span></span>
-            </div>
-            <h3 class="h4 mb-2">O que fazer em Itacaré?</h3>
-            <p class="text-secondary mb-3">Escaneie para ver horários disponíveis e reservar agora.</p>
+            <div class="badge bg-brand-soft text-brand mb-2" id="stickerChannel">Balcão Pousada</div>
+            <div class="qr-frame mb-3" id="qrSvgSticker"></div>
+            <h3 class="h5 fw-bold mb-1" id="stickerHeadline">Reserve sua aula de surf</h3>
+            <p class="small text-secondary mb-3" id="stickerSub">Horários disponíveis hoje em Itacaré</p>
             <span class="badge text-bg-dark px-3 py-2">QR fixo • oferta dinâmica</span>
           </div>
         </div>
       </div>
+
+      <div class="col-lg-3">
+        <div class="feature-card p-3 p-md-4 h-100 print-only-target">
+          <div class="small text-uppercase text-secondary fw-semibold mb-3 no-print">3. Cartão de recepção</div>
+          <div class="pocket-card text-center">
+            <div class="fw-bold small text-brand mb-1" id="pocketPartner">Pousada Vila Mar</div>
+            <div class="fw-bold mb-2" id="pocketHeadline">Experiências em Itacaré</div>
+            <div class="qr-frame p-2 mb-2" id="qrSvgPocket"></div>
+            <div class="text-secondary mb-2" style="font-size:.74rem" id="pocketCta">Aponte a câmera e garanta sua vaga</div>
+            <div class="border-top pt-2 font-monospace text-secondary" style="font-size:.68rem" id="pocketUrl">h.itacare.app/q/...</div>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <div class="row g-3 mt-1">
-      <div class="col-md-6 col-xl-3"><div class="tip-card p-3 h-100"><div class="fw-semibold mb-1"><i class="bi bi-bullseye text-brand me-1"></i>CTA claro</div><div class="small text-secondary">"Reserve sua aula" converte melhor que "saiba mais".</div></div></div>
-      <div class="col-md-6 col-xl-3"><div class="tip-card p-3 h-100"><div class="fw-semibold mb-1"><i class="bi bi-geo-alt text-brand me-1"></i>Contexto</div><div class="small text-secondary">Coloque onde a decisão acontece: balcão, recepção, mesa.</div></div></div>
-      <div class="col-md-6 col-xl-3"><div class="tip-card p-3 h-100"><div class="fw-semibold mb-1"><i class="bi bi-lightning-charge text-brand me-1"></i>Promessa</div><div class="small text-secondary">Rápido, sem app, sem conversa longa no WhatsApp.</div></div></div>
-      <div class="col-md-6 col-xl-3"><div class="tip-card p-3 h-100"><div class="fw-semibold mb-1"><i class="bi bi-people text-brand me-1"></i>Staff</div><div class="small text-secondary">Treine a equipe: "aponta pro QR e reserva na hora".</div></div></div>
+    <div class="row g-3 mt-2 no-print">
+      <div class="col-md-6 col-xl-3"><div class="tip-card p-3 h-100"><div class="fw-semibold mb-1"><i class="bi bi-bullseye text-brand me-1"></i>CTA orientado a ação</div><div class="small text-secondary">"Reserve sua aula" converte muito mais que "Siga nosso Instagram".</div></div></div>
+      <div class="col-md-6 col-xl-3"><div class="tip-card p-3 h-100"><div class="fw-semibold mb-1"><i class="bi bi-geo-alt text-brand me-1"></i>Ponto de decisão</div><div class="small text-secondary">Coloque onde a dúvida nasce: check-in da pousada, mesa do café ou placa da praia.</div></div></div>
+      <div class="col-md-6 col-xl-3"><div class="tip-card p-3 h-100"><div class="fw-semibold mb-1"><i class="bi bi-lightning-charge text-brand me-1"></i>Zero atrito</div><div class="small text-secondary">Carrega leve no 3G, sem app, sem esperar resposta no WhatsApp.</div></div></div>
+      <div class="col-md-6 col-xl-3"><div class="tip-card p-3 h-100"><div class="fw-semibold mb-1"><i class="bi bi-people text-brand me-1"></i>Roteiro da equipe</div><div class="small text-secondary">Recepção só aponta para a placa e já ganha atribuição de comissão.</div></div></div>
     </div>
   </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="/qr-gen.js"></script>
+  <script src="/hub-store.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    let state = HubStore.load();
+    let currentSlug = params.get('qr') || state.qrCodes[0].slug;
+    if (!state.qrCodes.some((q) => q.slug === currentSlug)) {
+      currentSlug = state.qrCodes[0].slug;
+    }
+
+    function populateSelect() {
+      state = HubStore.load();
+      const sel = document.getElementById('qrSelect');
+      sel.innerHTML = state.qrCodes
+        .map((q) => `<option value="${HubStore.escapeHtml(q.slug)}">${HubStore.escapeHtml(q.name)} (${HubStore.escapeHtml(q.channel)})</option>`)
+        .join('');
+      sel.value = currentSlug;
+    }
+
+    function syncPreview() {
+      state = HubStore.load();
+      const qr = HubStore.getQr(state, currentSlug);
+      const svc = HubStore.getService(state, qr.destinationServiceId);
+      const headline = document.getElementById('inpHeadline').value.trim() || svc.name;
+      const cta = document.getElementById('inpCta').value.trim() || 'Aponte a câmera aqui';
+      const theme = document.getElementById('inpTheme').value;
+
+      const targetUrl = `${window.location.origin}/turista.html?qr=${encodeURIComponent(qr.slug)}`;
+      const shortDisplay = `h.itacare.app/q/${qr.slug}`;
+
+      document.getElementById('qrDestInfo').textContent =
+        qr.destinationType === 'catalog'
+          ? 'Catálogo completo'
+          : qr.destinationType === 'whatsapp'
+          ? 'Fallback WhatsApp'
+          : svc.name;
+      document.getElementById('qrSlugInfo').textContent = shortDisplay;
+      document.getElementById('btnSimScan').href = `/turista.html?qr=${encodeURIComponent(qr.slug)}`;
+
+      const placa = document.getElementById('placaBox');
+      placa.className = 'placa' + (theme === 'light' ? ' theme-light' : theme === 'dark' ? ' theme-dark' : '');
+
+      const badge = document.getElementById('placaPartnerBadge');
+      badge.className = theme === 'light' ? 'badge bg-brand-soft text-brand mb-3' : 'badge glass text-white mb-3';
+      badge.textContent = qr.partnerName || qr.name;
+
+      document.getElementById('placaHeadline').textContent = headline;
+      document.getElementById('placaCta').innerHTML = `<i class="bi bi-camera me-1"></i>${HubStore.escapeHtml(cta)}`;
+
+      document.getElementById('stickerChannel').textContent = `${qr.channel} • ${qr.partnerName}`;
+      document.getElementById('stickerHeadline').textContent = headline;
+
+      document.getElementById('pocketPartner').textContent = qr.partnerName || qr.name;
+      document.getElementById('pocketHeadline').textContent = headline;
+      document.getElementById('pocketCta').textContent = cta;
+      document.getElementById('pocketUrl').textContent = shortDisplay;
+
+      // Render real QR codes pointing to the live turista demo URL (so scanning with a real phone opens the demo if hosted!)
+      document.getElementById('qrSvgPlaca').innerHTML = HubQR.svg(targetUrl, { size: 148 });
+      document.getElementById('qrSvgSticker').innerHTML = HubQR.svg(targetUrl, { size: 148 });
+      document.getElementById('qrSvgPocket').innerHTML = HubQR.svg(targetUrl, { size: 112 });
+    }
+
+    document.getElementById('qrSelect').onchange = (e) => {
+      currentSlug = e.target.value;
+      const qr = HubStore.getQr(HubStore.load(), currentSlug);
+      const svc = HubStore.getService(HubStore.load(), qr.destinationServiceId);
+      document.getElementById('inpHeadline').value =
+        qr.destinationType === 'catalog' ? 'O que fazer em Itacaré hoje?' : `Reserve: ${svc.shortName || svc.name}`;
+      syncPreview();
+    };
+
+    document.getElementById('inpHeadline').oninput = syncPreview;
+    document.getElementById('inpCta').oninput = syncPreview;
+    document.getElementById('inpTheme').onchange = syncPreview;
+
+    document.getElementById('btnDownloadSvg').onclick = () => {
+      const targetUrl = `${window.location.origin}/turista.html?qr=${encodeURIComponent(currentSlug)}`;
+      const svg = HubQR.svg(targetUrl, { size: 512 });
+      const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `qr-${currentSlug}.svg`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    };
+
+    window.addEventListener('storage', () => {
+      populateSelect();
+      syncPreview();
+    });
+
+    populateSelect();
+    syncPreview();
+  </script>
 </body>
 </html>

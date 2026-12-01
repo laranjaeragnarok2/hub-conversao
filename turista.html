@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Demo Turista | Hub Conversão</title>
+  <title>Fluxo Turista | Hub Conversão Itacaré</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -14,104 +14,264 @@
 <body>
   <nav class="navbar border-bottom sticky-top">
     <div class="container py-1">
-      <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="/"><span class="brand-mark"><i class="bi bi-qr-code"></i></span>Hub Conversão</a>
-      <div class="d-flex gap-2">
-        <a class="btn btn-sm btn-outline-secondary" href="/parceiro.html">Painel parceiro</a>
-        <a class="btn btn-sm btn-brand" href="/qr.html">QR físico</a>
+      <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="/">
+        <span class="brand-mark"><i class="bi bi-qr-code"></i></span>
+        <span>Hub Conversão <span class="text-brand d-none d-sm-inline">Itacaré</span></span>
+      </a>
+      <div class="d-flex gap-2 align-items-center">
+        <a class="btn btn-sm btn-outline-secondary" href="/"><i class="bi bi-house me-1"></i><span class="d-none d-sm-inline">Início</span></a>
+        <a class="btn btn-sm btn-outline-secondary" href="/parceiro.html"><i class="bi bi-speedometer2 me-1"></i>Painel Parceiro</a>
+        <a class="btn btn-sm btn-brand" href="/qr.html"><i class="bi bi-qr-code-scan me-1"></i>QR Físico</a>
       </div>
     </div>
   </nav>
 
   <main class="container py-4 py-lg-5">
     <div class="row g-4 align-items-start">
+      <!-- Guia & Simulador de Contexto -->
       <div class="col-lg-5">
-        <div class="section-label mb-2">Demo 1</div>
-        <h1 class="h2 fw-bold mb-3">Fluxo do turista</h1>
-        <p class="text-secondary mb-4">Simule o que acontece depois do scan do QR. O objetivo é mostrar rapidez, clareza e confirmação — sem conversa longa no WhatsApp.</p>
-        <div class="feature-card p-4 mb-3">
-          <div class="fw-semibold mb-3">Como narrar</div>
-          <div class="d-flex gap-3 mb-2"><span class="step-pill">1</span><div class="small text-secondary"><strong class="text-dark">Scan:</strong> cliente aponta a câmera para o QR fixo.</div></div>
-          <div class="d-flex gap-3 mb-2"><span class="step-pill">2</span><div class="small text-secondary"><strong class="text-dark">Escolha:</strong> vê horários disponíveis e seleciona.</div></div>
-          <div class="d-flex gap-3 mb-2"><span class="step-pill">3</span><div class="small text-secondary"><strong class="text-dark">Dados:</strong> preenche nome e WhatsApp.</div></div>
-          <div class="d-flex gap-3"><span class="step-pill">4</span><div class="small text-secondary"><strong class="text-dark">Confirmação:</strong> recebe voucher; parceiro recebe reserva.</div></div>
+        <div class="section-label mb-2">Experiência do Cliente Final</div>
+        <h1 class="h2 fw-bold mb-2">Fluxo do Turista</h1>
+        <p class="text-secondary mb-3">Tudo o que você confirmar aqui entra imediatamente no <strong>Painel do Parceiro</strong> e reduz as vagas em tempo real.</p>
+
+        <div class="feature-card p-3 p-md-4 mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="fw-semibold small text-uppercase text-brand">Contexto do Scan (Simulador)</span>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Idioma">
+              <button type="button" class="btn btn-outline-secondary active" data-lang="pt">PT</button>
+              <button type="button" class="btn btn-outline-secondary" data-lang="en">EN</button>
+              <button type="button" class="btn btn-outline-secondary" data-lang="es">ES</button>
+            </div>
+          </div>
+
+          <label class="form-label small text-secondary mb-1">Ponto físico escaneado</label>
+          <select id="simQrSelect" class="form-select form-select-sm mb-2"></select>
+          <div class="small bg-light border rounded-3 p-2 mb-2" id="simQrDebug"></div>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary flex-grow-1" id="btnSimulateNewScan">
+              <i class="bi bi-qr-code-scan me-1"></i>Registrar novo scan
+            </button>
+            <a href="/parceiro.html" class="btn btn-sm btn-outline-dark">Editar destino no painel</a>
+          </div>
         </div>
-        <div class="alert alert-info small mb-0"><i class="bi bi-info-circle me-1"></i>Na venda real, confirme com o parceiro: política de sinal, cancelamento e fallback WhatsApp.</div>
+
+        <div class="feature-card p-3 p-md-4 mb-3">
+          <div class="fw-semibold mb-3">O que acontece nos bastidores</div>
+          <div class="d-flex gap-3 mb-2"><span class="step-pill">1</span><div class="small text-secondary"><strong class="text-dark">Roteamento `/q/:slug`:</strong> identifica o balcão/placa e carrega a campanha ativa sem reimprimir QR.</div></div>
+          <div class="d-flex gap-3 mb-2"><span class="step-pill">2</span><div class="small text-secondary"><strong class="text-dark">Vagas ao vivo:</strong> bloqueia horários esgotados e subtrai reservas já confirmadas.</div></div>
+          <div class="d-flex gap-3 mb-2"><span class="step-pill">3</span><div class="small text-secondary"><strong class="text-dark">Hold PIX (15 min):</strong> trava a vaga temporariamente e confirma via webhook (ou fallback WhatsApp).</div></div>
+          <div class="d-flex gap-3"><span class="step-pill">4</span><div class="small text-secondary"><strong class="text-dark">Voucher &amp; Agenda:</strong> gera QR de check-in e arquivo <code>.ics</code> para o calendário do turista.</div></div>
+        </div>
+
+        <div class="alert alert-info small mb-0">
+          <i class="bi bi-lightbulb me-1"></i><strong>Dica de demo:</strong> no <a href="/parceiro.html" class="alert-link">Painel Parceiro</a>, troque o destino de <em>Balcão Pousada Vila Mar</em> para <em>Promoção 3 Aulas</em> ou <em>WhatsApp</em> e volte aqui para ver a mudança instantânea.
+        </div>
       </div>
 
+      <!-- Mobile Viewport -->
       <div class="col-lg-7">
         <div class="phone-shell">
           <div class="phone-head">
-            <div class="d-flex justify-content-between align-items-start mb-3">
+            <div class="d-flex justify-content-between align-items-start mb-2">
               <div>
-                <div class="small text-white-50 mb-1"><i class="bi bi-geo-alt me-1"></i>QR: Balcão Pousada Vila Mar</div>
-                <h2 class="h4 mb-1">Aula de Surf - Tiririca</h2>
-                <div class="small text-white-50">90 min • Quiosque Tiririca • Instrutor local</div>
+                <div class="small text-white-50 mb-1"><i class="bi bi-geo-alt-fill me-1"></i><span id="phOrigin">QR: Balcão Pousada Vila Mar</span></div>
+                <h2 class="h4 fw-bold mb-1" id="phTitle">Aula de Surf - Tiririca</h2>
+                <div class="small text-white-50" id="phMeta">90 min • Quiosque Tiririca</div>
               </div>
-              <span class="badge bg-light text-dark">Hoje</span>
+              <span class="badge glass text-white" id="phLangBadge">PT</span>
             </div>
-            <div class="progress" style="height:6px;background:rgba(255,255,255,.2)"><div id="prog" class="progress-bar bg-white" style="width:25%"></div></div>
-            <div class="d-flex justify-content-between small text-white-50 mt-2"><span>Horário</span><span>Dados</span><span>Resumo</span><span>OK</span></div>
+            <div class="progress mt-3" style="height:6px;background:rgba(255,255,255,.22)">
+              <div id="prog" class="progress-bar bg-white" style="width:25%"></div>
+            </div>
+            <div class="d-flex justify-content-between small text-white-50 mt-2" id="stepLabels">
+              <span>1. Horário</span><span>2. Dados</span><span>3. PIX</span><span>4. Voucher</span>
+            </div>
           </div>
 
           <div class="p-3 p-md-4">
+            <!-- Fallback WhatsApp View (quando destino do QR = whatsapp) -->
+            <section id="whatsappFallbackBox" class="d-none text-center py-3">
+              <div class="icon-badge mx-auto mb-3" style="width:60px;height:60px;font-size:1.8rem"><i class="bi bi-whatsapp"></i></div>
+              <h3 class="h5 fw-bold mb-2">Atendimento Direto no WhatsApp</h3>
+              <p class="small text-secondary mb-3">Este QR foi configurado no Painel do Parceiro em modo <strong>Fallback WhatsApp</strong> com origem rastreada.</p>
+              <div class="bg-light border rounded-3 p-3 text-start small mb-3" id="waFallbackPreview"></div>
+              <a id="waFallbackLink" target="_blank" class="btn btn-success w-100 py-2 mb-2"><i class="bi bi-whatsapp me-2"></i>Abrir conversa com origem</a>
+              <button type="button" class="btn btn-outline-secondary btn-sm w-100" id="btnSwitchToBooking">Ver agenda online mesmo assim</button>
+            </section>
+
+            <!-- STEP 1: Serviço + Data + Horário -->
             <section class="step active" id="step1">
-              <div class="card border-0 bg-light mb-3"><div class="card-body">
+              <div id="catalogPickerWrap" class="mb-3">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                  <span class="badge text-bg-success">Vagas abertas</span>
-                  <span class="small text-secondary">Sinal R$ 30 • Total R$ 120</span>
+                  <span class="fw-semibold small" data-i18n="chooseExp">Experiência selecionada</span>
+                  <button type="button" class="btn btn-link btn-sm p-0 text-brand text-decoration-none" id="btnToggleCatalog">Trocar serviço</button>
                 </div>
-                <div class="fw-semibold">Aula iniciante com instrutor local</div>
-                <div class="small text-secondary">Inclui prancha, lycra e acompanhamento.</div>
-              </div></div>
+                <div id="catalogList" class="d-flex flex-column gap-2 mb-2 d-none"></div>
+              </div>
+
+              <div class="card border-0 bg-light mb-3">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge text-bg-success" id="svcCategoryBadge">Experiência</span>
+                    <span class="small fw-semibold text-dark" id="svcPriceSummary">Sinal R$ 40 • Total R$ 140</span>
+                  </div>
+                  <div class="fw-semibold mb-1" id="svcDesc">Aula iniciante com instrutor local.</div>
+                  <div class="small text-secondary"><i class="bi bi-shield-check text-brand me-1"></i><span id="svcPolicy">Reagendamento gratuito.</span></div>
+                </div>
+              </div>
+
               <div class="mb-3">
-                <div class="fw-semibold mb-2">Escolha um horário</div>
+                <div class="fw-semibold small mb-2" data-i18n="chooseDate">Escolha o dia</div>
+                <div class="row g-2" id="datePills"></div>
+              </div>
+
+              <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="fw-semibold small" data-i18n="chooseSlot">Horários disponíveis</span>
+                  <span class="small text-secondary" id="slotCapacityHint">Vagas em tempo real</span>
+                </div>
                 <div class="row g-2" id="slots"></div>
-                <div class="small text-secondary mt-2"><i class="bi bi-clock me-1"></i>Horários indisponíveis ficam bloqueados.</div>
               </div>
-              <button class="btn btn-brand w-100 py-2" id="btn1" disabled>Continuar</button>
+
+              <button type="button" class="btn btn-brand w-100 py-2 fw-semibold" id="btn1" disabled data-i18n="continue">Continuar</button>
             </section>
 
+            <!-- STEP 2: Dados do Turista -->
             <section class="step" id="step2">
-              <div class="fw-semibold mb-3">Seus dados</div>
-              <div class="mb-2"><label class="form-label small">Nome</label><input id="name" class="form-control" value="Marina Silva"></div>
-              <div class="mb-2"><label class="form-label small">WhatsApp</label><input id="wa" class="form-control" value="(73) 99111-2233"></div>
-              <div class="mb-2"><label class="form-label small">Pessoas</label><select id="qty" class="form-select"><option>1 pessoa</option><option selected>2 pessoas</option><option>3 pessoas</option></select></div>
-              <div class="mb-3"><label class="form-label small">Observação (opcional)</label><input id="obs" class="form-control" placeholder="Ex.: primeira aula"></div>
-              <div class="d-flex gap-2"><button class="btn btn-outline-secondary w-50" onclick="go(1)">Voltar</button><button class="btn btn-brand w-50" onclick="go(3)">Continuar</button></div>
-            </section>
-
-            <section class="step" id="step3">
-              <div class="fw-semibold mb-3">Resumo da reserva</div>
-              <div class="card border-0 bg-light mb-3"><div class="card-body p-0">
-                <table class="table table-sm mb-0"><tbody>
-                  <tr><td class="text-secondary">Serviço</td><td class="text-end fw-semibold">Aula de Surf</td></tr>
-                  <tr><td class="text-secondary">Horário</td><td class="text-end fw-semibold" id="rSlot">-</td></tr>
-                  <tr><td class="text-secondary">Cliente</td><td class="text-end fw-semibold" id="rName">-</td></tr>
-                  <tr><td class="text-secondary">Pessoas</td><td class="text-end fw-semibold" id="rQty">-</td></tr>
-                  <tr><td class="text-secondary">Sinal</td><td class="text-end fw-semibold">R$ 30</td></tr>
-                </tbody></table>
-              </div></div>
-              <div class="border rounded-3 p-3 mb-3">
-                <div class="fw-semibold mb-1"><i class="bi bi-shield-check text-success me-1"></i>Confirmação simulada</div>
-                <div class="small text-secondary">No piloto real: PIX, sinal ou confirmação simples via WhatsApp — conforme operação do parceiro.</div>
+              <div class="fw-semibold mb-3" data-i18n="yourData">Seus dados para o voucher</div>
+              <div class="mb-2">
+                <label class="form-label small fw-medium" data-i18n="nameLabel">Nome completo *</label>
+                <input id="tName" class="form-control" value="Marina Silva" placeholder="Seu nome">
               </div>
-              <div class="d-flex gap-2"><button class="btn btn-outline-secondary w-50" onclick="go(2)">Voltar</button><button class="btn btn-success w-50" onclick="confirmBooking()">Confirmar</button></div>
+              <div class="mb-2">
+                <label class="form-label small fw-medium">WhatsApp *</label>
+                <input id="tWa" class="form-control" value="(73) 99111-2233" placeholder="(73) 99999-9999">
+              </div>
+              <div class="mb-2">
+                <label class="form-label small fw-medium" data-i18n="peopleLabel">Quantidade de pessoas</label>
+                <select id="tQty" class="form-select"></select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label small fw-medium" data-i18n="obsLabel">Observação (opcional)</label>
+                <input id="tObs" class="form-control" placeholder="Ex.: primeira aula, altura/peso, ponto de encontro">
+              </div>
+
+              <div class="bg-light border rounded-3 p-3 small mb-3">
+                <div class="d-flex justify-content-between mb-1">
+                  <span class="text-secondary">Total da experiência</span>
+                  <strong id="step2Total">R$ 280</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-1">
+                  <span class="text-secondary">Sinal agora (PIX)</span>
+                  <strong class="text-brand" id="step2Deposit">R$ 80</strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                  <span class="text-secondary">Saldo no local</span>
+                  <span id="step2Balance">R$ 200</span>
+                </div>
+              </div>
+
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-secondary w-50" onclick="goStep(1)" data-i18n="back">Voltar</button>
+                <button type="button" class="btn btn-brand w-50 fw-semibold" id="btnToPay" data-i18n="toCheckout">Ir para pagamento</button>
+              </div>
             </section>
 
+            <!-- STEP 3: Hold PIX + Resumo -->
+            <section class="step" id="step3">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="fw-semibold" data-i18n="summary">Confirme sua vaga</div>
+                <span class="hold-pill"><i class="bi bi-hourglass-split"></i>Hold <span id="holdTimer">14:59</span></span>
+              </div>
+
+              <div class="card border-0 bg-light mb-3">
+                <div class="card-body p-2 px-3">
+                  <table class="table table-sm mb-0 small">
+                    <tbody>
+                      <tr><td class="text-secondary">Serviço</td><td class="text-end fw-semibold" id="rSvc">-</td></tr>
+                      <tr><td class="text-secondary">Data &amp; Horário</td><td class="text-end fw-semibold" id="rWhen">-</td></tr>
+                      <tr><td class="text-secondary">Cliente</td><td class="text-end fw-semibold" id="rName">-</td></tr>
+                      <tr><td class="text-secondary">Pessoas</td><td class="text-end fw-semibold" id="rQty">-</td></tr>
+                      <tr><td class="text-secondary">Sinal PIX</td><td class="text-end fw-bold text-brand" id="rDeposit">-</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="pix-box mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="fw-semibold small"><i class="bi bi-qr-code me-1 text-brand"></i>PIX Instantâneo (Simulação)</span>
+                  <span class="badge text-bg-success">Baixa automática</span>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                  <div class="qr-frame p-2" id="pixQrBox"></div>
+                  <div class="small flex-grow-1">
+                    <div class="text-secondary mb-1">Escaneie ou copie o código PIX:</div>
+                    <div class="input-group input-group-sm mb-2">
+                      <input type="text" class="form-control font-monospace" id="pixCodeInput" readonly value="00020126580014BR.GOV.BCB.PIX...">
+                      <button class="btn btn-outline-secondary" type="button" id="btnCopyPix"><i class="bi bi-clipboard"></i></button>
+                    </div>
+                    <div class="text-secondary" style="font-size:.72rem;">Ao aprovar, o webhook confirma a vaga na hora.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="checkoutError" class="alert alert-danger small d-none mb-2"></div>
+
+              <div class="d-grid gap-2">
+                <button type="button" class="btn btn-success py-2 fw-semibold" id="btnSimulatePix">
+                  <i class="bi bi-check-circle me-1"></i>Simular PIX aprovado (confirmar agora)
+                </button>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn btn-outline-secondary w-50" onclick="goStep(2)">Voltar</button>
+                  <button type="button" class="btn btn-outline-success w-50" id="btnFallbackWa">
+                    <i class="bi bi-whatsapp me-1"></i>Pagar via WhatsApp
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- STEP 4: Voucher Digital -->
             <section class="step" id="step4">
               <div class="text-center py-2">
-                <div class="rounded-circle bg-success-subtle text-success d-inline-grid mb-3" style="width:72px;height:72px;place-items:center;font-size:2rem"><i class="bi bi-check-lg"></i></div>
-                <h3 class="h4 mb-1">Reserva confirmada</h3>
-                <p class="text-secondary small mb-3">O parceiro recebe a reserva e o cliente tem o voucher.</p>
+                <div class="rounded-circle bg-success-subtle text-success d-inline-grid mb-2" style="width:64px;height:64px;place-items:center;font-size:1.8rem"><i class="bi bi-check-lg"></i></div>
+                <h3 class="h4 fw-bold mb-1" id="vTitle">Reserva confirmada!</h3>
+                <p class="text-secondary small mb-3" id="vSubtitle">Sua vaga já aparece ao vivo no Painel do Parceiro.</p>
               </div>
+
               <div class="border rounded-4 p-3 bg-light mb-3">
-                <div class="d-flex justify-content-between mb-2"><span class="fw-semibold">Voucher #ITC-2048</span><span class="badge text-bg-success">Confirmado</span></div>
-                <div class="small"><strong id="vName"></strong> • <span id="vQty"></span></div>
-                <div class="small">Aula de Surf - Tiririca</div>
-                <div class="small">Hoje, <strong id="vSlot"></strong></div>
-                <div class="small text-secondary mt-2"><i class="bi bi-qr-code me-1"></i>Origem: QR Balcão Pousada Vila Mar</div>
+                <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                  <span class="fw-bold">Voucher <span id="vCode">#ITC-2048</span></span>
+                  <span class="badge text-bg-success" id="vStatusBadge">Confirmada</span>
+                </div>
+                <div class="d-flex gap-3 align-items-center">
+                  <div class="qr-frame p-2" id="voucherQrBox"></div>
+                  <div class="small">
+                    <div class="fw-semibold" id="vCustomer">Marina Silva • 2 pessoas</div>
+                    <div id="vService">Aula de Surf - Tiririca</div>
+                    <div class="text-dark fw-medium" id="vWhen">Hoje, 09:30</div>
+                    <div class="text-secondary" id="vFinance">Sinal pago: R$ 80 • Saldo: R$ 200</div>
+                  </div>
+                </div>
+                <div class="small text-secondary mt-2 pt-2 border-top d-flex justify-content-between">
+                  <span><i class="bi bi-qr-code me-1"></i>Origem: <strong id="vOrigin">Balcão Pousada Vila Mar</strong></span>
+                </div>
               </div>
-              <div class="d-flex gap-2"><button class="btn btn-outline-secondary w-50" onclick="resetDemo()">Reiniciar</button><a href="/parceiro.html" class="btn btn-brand w-50">Ver painel</a></div>
+
+              <div class="d-grid gap-2">
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn btn-outline-dark w-50 btn-sm py-2" id="btnDownloadIcs">
+                    <i class="bi bi-calendar-plus me-1"></i>Salvar Agenda (.ics)
+                  </button>
+                  <a id="btnShareWa" target="_blank" class="btn btn-outline-success w-50 btn-sm py-2">
+                    <i class="bi bi-whatsapp me-1"></i>Comprovante WA
+                  </a>
+                </div>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn btn-outline-secondary w-50" id="btnResetFlow">Nova reserva</button>
+                  <a href="/parceiro.html" class="btn btn-brand w-50">Ver no Painel <i class="bi bi-arrow-right ms-1"></i></a>
+                </div>
+              </div>
             </section>
           </div>
         </div>
@@ -119,15 +279,441 @@
     </div>
   </main>
 
-<script>
-const slotData=[{t:'08:00',ok:true},{t:'09:30',ok:true},{t:'11:00',ok:false},{t:'13:30',ok:true},{t:'15:00',ok:false},{t:'16:30',ok:true}];
-let selected=null;
-const slots=document.getElementById('slots');
-slotData.forEach(s=>{const c=document.createElement('div');c.className='col-4';const b=document.createElement('button');b.type='button';b.className='slot-btn';b.textContent=s.t;b.disabled=!s.ok;b.onclick=()=>{document.querySelectorAll('.slot-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');selected=s.t;document.getElementById('btn1').disabled=false;};c.appendChild(b);slots.appendChild(c);});
-document.getElementById('btn1').onclick=()=>go(2);
-function go(n){if(n===3){document.getElementById('rSlot').textContent=selected||'-';document.getElementById('rName').textContent=document.getElementById('name').value;document.getElementById('rQty').textContent=document.getElementById('qty').value;}document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));document.getElementById('step'+n).classList.add('active');document.getElementById('prog').style.width=(n*25)+'%';window.scrollTo({top:0,behavior:'smooth'});} 
-function confirmBooking(){document.getElementById('vName').textContent=document.getElementById('name').value;document.getElementById('vQty').textContent=document.getElementById('qty').value;document.getElementById('vSlot').textContent=selected;go(4);} 
-function resetDemo(){selected=null;document.getElementById('btn1').disabled=true;document.querySelectorAll('.slot-btn').forEach(x=>x.classList.remove('active'));go(1);} 
-</script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="/qr-gen.js"></script>
+  <script src="/hub-store.js"></script>
+  <script>
+    const I18N = {
+      pt: {
+        chooseExp: 'Experiência selecionada',
+        chooseDate: 'Escolha o dia',
+        chooseSlot: 'Horários disponíveis',
+        continue: 'Continuar',
+        yourData: 'Seus dados para o voucher',
+        nameLabel: 'Nome completo *',
+        peopleLabel: 'Quantidade de pessoas',
+        obsLabel: 'Observação (opcional)',
+        back: 'Voltar',
+        toCheckout: 'Ir para pagamento',
+        summary: 'Confirme sua vaga'
+      },
+      en: {
+        chooseExp: 'Selected experience',
+        chooseDate: 'Select date',
+        chooseSlot: 'Available times',
+        continue: 'Continue',
+        yourData: 'Your details for the voucher',
+        nameLabel: 'Full name *',
+        peopleLabel: 'Guests',
+        obsLabel: 'Notes (optional)',
+        back: 'Back',
+        toCheckout: 'Go to payment',
+        summary: 'Confirm your spot'
+      },
+      es: {
+        chooseExp: 'Experiencia seleccionada',
+        chooseDate: 'Elige el día',
+        chooseSlot: 'Horarios disponibles',
+        continue: 'Continuar',
+        yourData: 'Tus datos para el voucher',
+        nameLabel: 'Nombre completo *',
+        peopleLabel: 'Personas',
+        obsLabel: 'Observación (opcional)',
+        back: 'Volver',
+        toCheckout: 'Ir al pago',
+        summary: 'Confirma tu lugar'
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    let state = HubStore.load();
+    let currentQrSlug = params.get('qr') || state.qrCodes[0].slug;
+    if (!state.qrCodes.some((q) => q.slug === currentQrSlug)) {
+      currentQrSlug = state.qrCodes[0].slug;
+    }
+
+    // Registrar scan + visualização se veio de ?qr=...
+    if (params.get('qr')) {
+      HubStore.recordScan(currentQrSlug, 1);
+      HubStore.recordView(currentQrSlug);
+      state = HubStore.load();
+    }
+
+    let currentQr = HubStore.getQr(state, currentQrSlug);
+    let currentServiceId = params.get('service') || currentQr.destinationServiceId || state.services[0].id;
+    let currentDateKey = 'hoje';
+    let selectedSlot = null;
+    let currentLang = 'pt';
+    let catalogExpanded = currentQr.destinationType === 'catalog';
+    let holdInterval = null;
+    let holdSeconds = 15 * 60 - 1;
+    let lastCreatedBooking = null;
+
+    function applyLang(lang) {
+      currentLang = lang;
+      document.getElementById('phLangBadge').textContent = lang.toUpperCase();
+      document.querySelectorAll('[data-lang]').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-lang') === lang);
+      });
+      const dict = I18N[lang] || I18N.pt;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k]) el.textContent = dict[k];
+      });
+    }
+
+    function populateSimSelector() {
+      const sel = document.getElementById('simQrSelect');
+      sel.innerHTML = state.qrCodes
+        .map((q) => `<option value="${HubStore.escapeHtml(q.slug)}">${HubStore.escapeHtml(q.name)} (${HubStore.escapeHtml(q.channel)})</option>`)
+        .join('');
+      sel.value = currentQrSlug;
+    }
+
+    function renderDebugBox() {
+      const svc = HubStore.getService(state, currentQr.destinationServiceId);
+      const destLabel =
+        currentQr.destinationType === 'catalog'
+          ? 'Catálogo completo do Hub'
+          : currentQr.destinationType === 'whatsapp'
+          ? 'Fallback WhatsApp direto'
+          : currentQr.destinationType === 'promo'
+          ? 'Campanha: ' + svc.name
+          : 'Agendamento: ' + svc.name;
+      document.getElementById('simQrDebug').innerHTML = `
+        <div><strong>Slug:</strong> <code>/q/${HubStore.escapeHtml(currentQr.slug)}</code></div>
+        <div><strong>Destino configurado:</strong> ${HubStore.escapeHtml(destLabel)}</div>
+        <div><strong>UTM campaign:</strong> <code>${HubStore.escapeHtml(currentQr.utmCampaign)}</code> • <strong>Scans:</strong> ${currentQr.scans}</div>
+      `;
+    }
+
+    function renderCatalog() {
+      const wrap = document.getElementById('catalogList');
+      wrap.classList.toggle('d-none', !catalogExpanded);
+      const activeServices = state.services.filter((s) => s.active);
+      wrap.innerHTML = activeServices
+        .map(
+          (s) => `
+          <button type="button" class="service-pick ${s.id === currentServiceId ? 'active' : ''}" data-pick-svc="${s.id}">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="fw-semibold small">${HubStore.escapeHtml(s.name)}</span>
+              <span class="badge bg-light text-dark border">${HubStore.formatBRL(s.price)}</span>
+            </div>
+            <div class="text-secondary" style="font-size:.73rem">${HubStore.escapeHtml(s.duration)} • Sinal ${HubStore.formatBRL(s.deposit)} • ${HubStore.escapeHtml(s.location)}</div>
+          </button>
+        `
+        )
+        .join('');
+
+      wrap.querySelectorAll('[data-pick-svc]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentServiceId = btn.getAttribute('data-pick-svc');
+          selectedSlot = null;
+          renderAllStep1();
+        });
+      });
+    }
+
+    function renderDates() {
+      const wrap = document.getElementById('datePills');
+      const dates = HubStore.getDateOptions();
+      wrap.innerHTML = dates
+        .map(
+          (d) => `
+          <div class="col-4">
+            <button type="button" class="date-pill ${d.key === currentDateKey ? 'active' : ''}" data-date="${d.key}">
+              <div class="fw-semibold small">${d.label}</div>
+              <div style="font-size:.7rem;opacity:.8">${d.sub}</div>
+            </button>
+          </div>
+        `
+        )
+        .join('');
+      wrap.querySelectorAll('[data-date]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentDateKey = btn.getAttribute('data-date');
+          selectedSlot = null;
+          renderDates();
+          renderSlots();
+        });
+      });
+    }
+
+    function renderSlots() {
+      const svc = HubStore.getService(state, currentServiceId);
+      const slotsEl = document.getElementById('slots');
+      slotsEl.innerHTML = '';
+
+      svc.slots.forEach((slotTime) => {
+        const rem = HubStore.getRemainingSpots(state, svc.id, currentDateKey, slotTime);
+        const blocked = HubStore.isSlotBlocked(state, svc.id, currentDateKey, slotTime);
+        const col = document.createElement('div');
+        col.className = 'col-4';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'slot-btn' + (selectedSlot === slotTime ? ' active' : '');
+        btn.disabled = rem <= 0;
+        const capText = blocked ? 'Bloqueado' : rem <= 0 ? 'Esgotado' : `${rem} vaga${rem > 1 ? 's' : ''}`;
+        btn.innerHTML = `<span class="slot-time">${slotTime}</span><span class="slot-cap">${capText}</span>`;
+        btn.onclick = () => {
+          selectedSlot = slotTime;
+          document.querySelectorAll('.slot-btn').forEach((x) => x.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('btn1').disabled = false;
+        };
+        col.appendChild(btn);
+        slotsEl.appendChild(col);
+      });
+
+      document.getElementById('btn1').disabled = !selectedSlot;
+    }
+
+    function renderAllStep1() {
+      state = HubStore.load();
+      currentQr = HubStore.getQr(state, currentQrSlug);
+
+      // Checar se o destino configurado é WhatsApp Fallback
+      const isWaFallback = currentQr.destinationType === 'whatsapp' && !params.get('forceBooking');
+      const waBox = document.getElementById('whatsappFallbackBox');
+      if (isWaFallback && !window.__bypassWaFallback) {
+        waBox.classList.remove('d-none');
+        document.querySelectorAll('.step').forEach((s) => s.classList.remove('active'));
+        document.getElementById('phOrigin').textContent = `QR: ${currentQr.name}`;
+        document.getElementById('phTitle').textContent = state.partner.name;
+        document.getElementById('phMeta').textContent = `Destino direto WhatsApp • ${currentQr.channel}`;
+        const msg = `Olá! Escaneiei o QR (${currentQr.name} / ${currentQr.utmCampaign}) e quero saber horários disponíveis.`;
+        document.getElementById('waFallbackPreview').innerHTML = `<strong>Mensagem pré-preenchida:</strong><br>"${HubStore.escapeHtml(msg)}"`;
+        document.getElementById('waFallbackLink').href = `https://wa.me/${state.partner.whatsapp}?text=${encodeURIComponent(msg)}`;
+        renderDebugBox();
+        return;
+      }
+
+      waBox.classList.add('d-none');
+      const svc = HubStore.getService(state, currentServiceId);
+
+      document.getElementById('phOrigin').textContent = `QR: ${currentQr.name}`;
+      document.getElementById('phTitle').textContent = svc.name;
+      document.getElementById('phMeta').textContent = `${svc.duration} • ${svc.location}`;
+      document.getElementById('svcCategoryBadge').textContent = svc.category;
+      document.getElementById('svcPriceSummary').textContent = `Sinal ${HubStore.formatBRL(svc.deposit)} • Total ${HubStore.formatBRL(svc.price)}`;
+      document.getElementById('svcDesc').textContent = svc.description;
+      document.getElementById('svcPolicy').textContent = svc.policy;
+
+      renderDebugBox();
+      renderCatalog();
+      renderDates();
+      renderSlots();
+    }
+
+    function updateStep2Totals() {
+      const svc = HubStore.getService(state, currentServiceId);
+      const qty = Number(document.getElementById('tQty').value || 1);
+      const total = svc.price * qty;
+      const dep = svc.deposit * qty;
+      document.getElementById('step2Total').textContent = HubStore.formatBRL(total);
+      document.getElementById('step2Deposit').textContent = HubStore.formatBRL(dep);
+      document.getElementById('step2Balance').textContent = HubStore.formatBRL(total - dep);
+    }
+
+    function populateQtyOptions() {
+      const svc = HubStore.getService(state, currentServiceId);
+      const rem = selectedSlot ? HubStore.getRemainingSpots(state, svc.id, currentDateKey, selectedSlot) : svc.capacity;
+      const maxPeople = Math.max(1, Math.min(6, rem));
+      const sel = document.getElementById('tQty');
+      const prev = Number(sel.value || 2);
+      sel.innerHTML = '';
+      for (let i = 1; i <= maxPeople; i++) {
+        const opt = document.createElement('option');
+        opt.value = String(i);
+        opt.textContent = `${i} pessoa${i > 1 ? 's' : ''}`;
+        if (i === Math.min(prev, maxPeople)) opt.selected = true;
+        sel.appendChild(opt);
+      }
+      updateStep2Totals();
+    }
+
+    function startHoldTimer() {
+      if (holdInterval) clearInterval(holdInterval);
+      holdSeconds = 15 * 60 - 1;
+      const el = document.getElementById('holdTimer');
+      const tick = () => {
+        const m = String(Math.floor(holdSeconds / 60)).padStart(2, '0');
+        const s = String(holdSeconds % 60).padStart(2, '0');
+        el.textContent = `${m}:${s}`;
+        if (holdSeconds > 0) holdSeconds--;
+      };
+      tick();
+      holdInterval = setInterval(tick, 1000);
+    }
+
+    function goStep(n) {
+      state = HubStore.load();
+      const svc = HubStore.getService(state, currentServiceId);
+
+      if (n === 2) {
+        populateQtyOptions();
+      }
+
+      if (n === 3) {
+        const name = document.getElementById('tName').value.trim();
+        const wa = document.getElementById('tWa').value.trim();
+        if (!name || !wa) {
+          alert('Preencha nome e WhatsApp para continuar.');
+          return;
+        }
+        HubStore.recordCheckoutStart(currentQrSlug);
+        const qty = Number(document.getElementById('tQty').value || 1);
+        const dep = svc.deposit * qty;
+        document.getElementById('rSvc').textContent = svc.shortName || svc.name;
+        document.getElementById('rWhen').textContent = `${HubStore.getDateLabel(currentDateKey)} • ${selectedSlot}`;
+        document.getElementById('rName').textContent = name;
+        document.getElementById('rQty').textContent = `${qty} pessoa${qty > 1 ? 's' : ''}`;
+        document.getElementById('rDeposit').textContent = HubStore.formatBRL(dep);
+        document.getElementById('checkoutError').classList.add('d-none');
+
+        const pixPayload = `00020126580014BR.GOV.BCB.PIX0136hub-itacare-${svc.id}5204000053039865405${dep.toFixed(2)}5802BR5914HUB ITACARE6007ITACARE62070503HUB`;
+        document.getElementById('pixCodeInput').value = pixPayload;
+        document.getElementById('pixQrBox').innerHTML = HubQR.svg(pixPayload, { size: 84 });
+        startHoldTimer();
+      } else if (holdInterval && n !== 3) {
+        clearInterval(holdInterval);
+      }
+
+      document.querySelectorAll('.step').forEach((s) => s.classList.remove('active'));
+      document.getElementById('step' + n).classList.add('active');
+      document.getElementById('prog').style.width = n * 25 + '%';
+    }
+
+    function finishBooking(paymentMethod, status) {
+      const btnPix = document.getElementById('btnSimulatePix');
+      btnPix.disabled = true;
+      btnPix.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Validando confirmação...';
+
+      setTimeout(() => {
+        const res = HubStore.createBooking({
+          serviceId: currentServiceId,
+          dateKey: currentDateKey,
+          slot: selectedSlot,
+          qty: Number(document.getElementById('tQty').value || 1),
+          customerName: document.getElementById('tName').value,
+          customerWa: document.getElementById('tWa').value,
+          notes: document.getElementById('tObs').value,
+          qrSlug: currentQrSlug,
+          paymentMethod,
+          status
+        });
+
+        btnPix.disabled = false;
+        btnPix.innerHTML = '<i class="bi bi-check-circle me-1"></i>Simular PIX aprovado (confirmar agora)';
+
+        if (!res.ok) {
+          const err = document.getElementById('checkoutError');
+          err.textContent = res.error;
+          err.classList.remove('d-none');
+          return;
+        }
+
+        lastCreatedBooking = res.booking;
+        state = res.state;
+        const svc = HubStore.getService(state, currentServiceId);
+        const qr = HubStore.getQr(state, currentQrSlug);
+
+        document.getElementById('vCode').textContent = '#' + res.booking.voucherCode;
+        document.getElementById('vStatusBadge').textContent = res.booking.status;
+        document.getElementById('vStatusBadge').className =
+          'badge ' + (res.booking.status === 'Confirmada' ? 'text-bg-success' : 'text-bg-warning');
+        document.getElementById('vTitle').textContent =
+          res.booking.status === 'Confirmada' ? 'Reserva confirmada!' : 'Pré-reserva registrada!';
+        document.getElementById('vCustomer').textContent = `${res.booking.customerName} • ${res.booking.qty} pessoa(s)`;
+        document.getElementById('vService').textContent = svc.name;
+        document.getElementById('vWhen').textContent = `${HubStore.getDateLabel(res.booking.dateKey)}, ${res.booking.slot}`;
+        document.getElementById('vFinance').textContent = `Sinal: ${HubStore.formatBRL(res.booking.deposit)} • Saldo no local: ${HubStore.formatBRL(res.booking.total - res.booking.deposit)}`;
+        document.getElementById('vOrigin').textContent = qr.name;
+
+        document.getElementById('voucherQrBox').innerHTML = HubQR.svg(
+          `https://h.itacare.app/voucher/${res.booking.voucherCode}`,
+          { size: 88 }
+        );
+
+        const waMsg = `Olá! Fiz a reserva #${res.booking.voucherCode} (${svc.name}) para ${HubStore.getDateLabel(res.booking.dateKey)} às ${res.booking.slot} (${res.booking.qty} pessoa(s)) via QR ${qr.name}.`;
+        document.getElementById('btnShareWa').href = `https://wa.me/${state.partner.whatsapp}?text=${encodeURIComponent(waMsg)}`;
+
+        goStep(4);
+      }, 450);
+    }
+
+    // Event bindings
+    document.getElementById('btn1').onclick = () => goStep(2);
+    document.getElementById('btnToPay').onclick = () => goStep(3);
+    document.getElementById('tQty').onchange = updateStep2Totals;
+
+    document.getElementById('btnToggleCatalog').onclick = () => {
+      catalogExpanded = !catalogExpanded;
+      renderCatalog();
+    };
+
+    document.getElementById('btnSimulatePix').onclick = () => finishBooking('PIX', 'Confirmada');
+    document.getElementById('btnFallbackWa').onclick = () => finishBooking('WhatsApp', 'Aguardando PIX');
+
+    document.getElementById('btnCopyPix').onclick = () => {
+      const inp = document.getElementById('pixCodeInput');
+      inp.select();
+      navigator.clipboard && navigator.clipboard.writeText(inp.value);
+      const btn = document.getElementById('btnCopyPix');
+      btn.innerHTML = '<i class="bi bi-check2 text-success"></i>';
+      setTimeout(() => (btn.innerHTML = '<i class="bi bi-clipboard"></i>'), 1500);
+    };
+
+    document.getElementById('btnDownloadIcs').onclick = () => {
+      if (!lastCreatedBooking) return;
+      const svc = HubStore.getService(state, lastCreatedBooking.serviceId);
+      const qr = HubStore.getQr(state, lastCreatedBooking.qrSlug);
+      HubStore.downloadICS(lastCreatedBooking, svc, qr);
+    };
+
+    document.getElementById('btnResetFlow').onclick = () => {
+      selectedSlot = null;
+      window.__bypassWaFallback = false;
+      renderAllStep1();
+      goStep(1);
+    };
+
+    document.getElementById('btnSwitchToBooking').onclick = () => {
+      window.__bypassWaFallback = true;
+      renderAllStep1();
+      goStep(1);
+    };
+
+    document.getElementById('simQrSelect').onchange = (e) => {
+      currentQrSlug = e.target.value;
+      window.__bypassWaFallback = false;
+      state = HubStore.load();
+      currentQr = HubStore.getQr(state, currentQrSlug);
+      currentServiceId = currentQr.destinationServiceId || state.services[0].id;
+      catalogExpanded = currentQr.destinationType === 'catalog';
+      selectedSlot = null;
+      renderAllStep1();
+      goStep(1);
+    };
+
+    document.getElementById('btnSimulateNewScan').onclick = () => {
+      HubStore.recordScan(currentQrSlug, 1);
+      HubStore.recordView(currentQrSlug);
+      renderAllStep1();
+    };
+
+    document.querySelectorAll('[data-lang]').forEach((btn) => {
+      btn.onclick = () => applyLang(btn.getAttribute('data-lang'));
+    });
+
+    window.addEventListener('storage', () => {
+      renderAllStep1();
+    });
+
+    populateSimSelector();
+    applyLang('pt');
+    renderAllStep1();
+  </script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Painel Parceiro | Hub Conversão</title>
+  <title>Painel Parceiro | Hub Conversão Itacaré</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -14,81 +14,984 @@
 <body>
   <nav class="navbar border-bottom sticky-top">
     <div class="container-fluid px-3 px-lg-4 py-1">
-      <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="/"><span class="brand-mark"><i class="bi bi-qr-code"></i></span>Hub Conversão <span class="text-secondary fw-normal d-none d-sm-inline">/ Painel Parceiro</span></a>
-      <div class="d-flex gap-2">
-        <button class="btn btn-sm btn-outline-secondary" onclick="simulateScan()"><i class="bi bi-qr-code-scan me-1"></i>Simular scan</button>
-        <button class="btn btn-sm btn-brand" onclick="saveQr()"><i class="bi bi-check2 me-1"></i>Salvar QR</button>
+      <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="/">
+        <span class="brand-mark"><i class="bi bi-qr-code"></i></span>
+        <span>Hub Conversão <span class="text-secondary fw-normal d-none d-md-inline">/ Painel Parceiro</span></span>
+      </a>
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <a class="btn btn-sm btn-outline-secondary d-none d-sm-inline-flex align-items-center" href="/turista.html?qr=surf-tiririca-balcao">
+          <i class="bi bi-phone me-1"></i>Ver como Turista
+        </a>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="btnSimLiveScan">
+          <i class="bi bi-qr-code-scan me-1"></i>Simular scan
+        </button>
+        <button type="button" class="btn btn-sm btn-brand" id="btnOpenNewQr">
+          <i class="bi bi-plus-lg me-1"></i>Novo QR
+        </button>
       </div>
     </div>
   </nav>
 
   <main class="container-fluid px-3 px-lg-4 py-4">
+    <!-- Header + Workspace Tabs -->
     <div class="row g-3 mb-3 align-items-end">
-      <div class="col-md-8">
-        <div class="section-label mb-1">Demo 2</div>
-        <h1 class="h3 mb-1">Surf Tiririca Escola</h1>
-        <div class="text-secondary small">Painel simulado para pré-venda: reservas, origem do QR e destino dinâmico.</div>
+      <div class="col-lg-6">
+        <div class="section-label mb-1">Operação &amp; Atribuição</div>
+        <h1 class="h3 fw-bold mb-1" id="partnerTitle">Surf Tiririca &amp; Experiências</h1>
+        <div class="text-secondary small d-flex flex-wrap align-items-center gap-2">
+          <span><span class="live-pulse me-1"></span>Sincronizado com Fluxo Turista &amp; QR Físico</span>
+          <span>•</span>
+          <a href="/qr.html" class="text-brand text-decoration-none fw-medium">Abrir estúdio de impressão</a>
+        </div>
       </div>
-      <div class="col-md-4 text-md-end"><span class="badge bg-brand-soft text-brand px-3 py-2"><i class="bi bi-circle-fill me-1" style="font-size:.45rem;vertical-align:middle"></i>QR ativo</span></div>
+      <div class="col-lg-6 d-flex justify-content-lg-end">
+        <ul class="nav nav-pills workspace-tabs gap-1 bg-white p-1 border rounded-3" id="workspaceTabs">
+          <li class="nav-item"><button class="nav-link active" data-tab="overview"><i class="bi bi-speedometer2 me-1"></i>Visão Geral</button></li>
+          <li class="nav-item"><button class="nav-link" data-tab="qrs"><i class="bi bi-qr-code me-1"></i>QRs Dinâmicos</button></li>
+          <li class="nav-item"><button class="nav-link" data-tab="services"><i class="bi bi-calendar3 me-1"></i>Serviços &amp; Agenda</button></li>
+          <li class="nav-item"><button class="nav-link" data-tab="roadmap"><i class="bi bi-kanban me-1"></i>Roadmap</button></li>
+        </ul>
+      </div>
     </div>
 
-    <div class="row g-3 mb-3">
-      <div class="col-6 col-xl-3"><div class="kpi"><div class="label">Scans hoje</div><div class="value" id="kScans">37</div><div class="small text-secondary">+3 últimos 5 min</div></div></div>
-      <div class="col-6 col-xl-3"><div class="kpi"><div class="label">Confirmadas</div><div class="value" id="kBookings">8</div><div class="small text-success"><i class="bi bi-arrow-up-short"></i>piloto ativo</div></div></div>
-      <div class="col-6 col-xl-3"><div class="kpi"><div class="label">Conversão</div><div class="value" id="kConv">21.6%</div><div class="small text-secondary">scan → reserva</div></div></div>
-      <div class="col-6 col-xl-3"><div class="kpi"><div class="label">Receita sinal</div><div class="value" id="kRev">R$ 240</div><div class="small text-secondary">simulada</div></div></div>
-    </div>
-
-    <div class="row g-3">
-      <div class="col-xl-8">
-        <div class="feature-card h-100">
-          <div class="p-3 p-md-4 border-bottom d-flex justify-content-between align-items-center">
-            <div><div class="fw-semibold">Reservas recentes</div><div class="small text-secondary">Origem rastreada por QR/local</div></div>
-            <span class="badge text-bg-light">Hoje</span>
+    <!-- TAB 1: VISÃO GERAL & RESERVAS -->
+    <section id="tab-overview" class="tab-pane-view">
+      <div class="row g-3 mb-3">
+        <div class="col-6 col-xl-3">
+          <div class="kpi">
+            <div class="label">Scans totais</div>
+            <div class="value" id="kScans">0</div>
+            <div class="small text-secondary"><span id="kActiveQrs">0</span> QRs ativos</div>
           </div>
-          <div class="table-responsive p-2 p-md-3">
-            <table class="table align-middle mb-0">
-              <thead><tr class="small text-secondary"><th>Cliente</th><th>Horário</th><th>Origem QR</th><th>Canal</th><th>Status</th></tr></thead>
-              <tbody id="rows">
-                <tr><td class="fw-medium">Marina Silva</td><td>09:30</td><td>Pousada Vila Mar</td><td><span class="badge bg-light text-dark">Balcão</span></td><td><span class="badge text-bg-success">Confirmada</span></td></tr>
-                <tr><td class="fw-medium">João Pedro</td><td>13:30</td><td>Placa Praia</td><td><span class="badge bg-light text-dark">Praia</span></td><td><span class="badge text-bg-warning">Pendente</span></td></tr>
-                <tr><td class="fw-medium">Ana Costa</td><td>16:30</td><td>Recepção Hostel</td><td><span class="badge bg-light text-dark">Recepção</span></td><td><span class="badge text-bg-success">Confirmada</span></td></tr>
-              </tbody>
-            </table>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="kpi">
+            <div class="label">Reservas válidas</div>
+            <div class="value" id="kBookings">0</div>
+            <div class="small text-success" id="kPendingHint">0 aguardando PIX</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="kpi">
+            <div class="label">Conversão</div>
+            <div class="value text-brand" id="kConv">0%</div>
+            <div class="small text-secondary">scan → reserva</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="kpi">
+            <div class="label">Sinais confirmados</div>
+            <div class="value" id="kRev">R$ 0</div>
+            <div class="small text-secondary">Previsto total: <strong id="kProj">R$ 0</strong></div>
           </div>
         </div>
       </div>
-      <div class="col-xl-4">
-        <div class="feature-card h-100 p-3 p-md-4">
-          <div class="fw-semibold mb-1">QR fixo dinâmico</div>
-          <div class="small text-secondary mb-3">Mesmo QR impresso, destino editável. Ideal para balcão, quarto ou placa.</div>
-          <div class="bg-light border rounded-3 p-3 mb-3 small">
-            <div class="text-secondary">Slug</div>
-            <div class="fw-semibold text-break">h.itacare.app/q/surf-tiririca-balcao</div>
+
+      <!-- Funil + Origens -->
+      <div class="row g-3 mb-3">
+        <div class="col-lg-5">
+          <div class="feature-card p-3 p-md-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div class="fw-semibold">Funil de Conversão</div>
+              <span class="badge bg-brand-soft text-brand">Ao vivo</span>
+            </div>
+            <div id="funnelWrap" class="d-flex flex-column gap-3"></div>
           </div>
-          <label class="form-label small fw-semibold">Destino ativo</label>
-          <select id="dest" class="form-select mb-2"><option value="booking">Página de reserva - Aula de surf</option><option value="promo">Promoção - Pacote 3 aulas</option><option value="whats">Fallback WhatsApp</option></select>
-          <label class="form-label small fw-semibold">UTM campaign</label>
-          <input id="utm" class="form-control mb-2" value="verao-itacare-2026">
-          <label class="form-label small fw-semibold">Local físico</label>
-          <input id="place" class="form-control mb-3" value="Balcão Pousada Vila Mar">
-          <div class="d-flex justify-content-between small mb-3"><span class="text-secondary">Status</span><span id="qrStatus" class="text-success fw-semibold">Ativo</span></div>
-          <div class="alert alert-primary small mb-0"><i class="bi bi-megaphone me-1"></i><strong>Argumento:</strong> "Você não reimprime a placa. Troca a oferta quando quiser."</div>
+        </div>
+        <div class="col-lg-7">
+          <div class="feature-card p-3 p-md-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <div class="fw-semibold">Desempenho por Ponto Físico (Atribuição)</div>
+                <div class="small text-secondary">Qual pousada, balcão ou placa está gerando mais reservas</div>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0 small">
+                <thead>
+                  <tr class="text-secondary">
+                    <th>Ponto QR</th><th>Canal</th><th class="text-end">Scans</th><th class="text-end">Reservas</th><th class="text-end">Conv.</th><th class="text-end">Comissão est.</th>
+                  </tr>
+                </thead>
+                <tbody id="originRankingRows"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+
+      <!-- Reservas + Editor Rápido de QR -->
+      <div class="row g-3">
+        <div class="col-xl-8">
+          <div class="feature-card h-100">
+            <div class="p-3 p-md-4 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div>
+                <div class="fw-semibold">Reservas &amp; Check-ins</div>
+                <div class="small text-secondary">Confirme PIX, faça check-in ou libere vaga</div>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <input type="text" id="bkSearch" class="form-control form-control-sm" placeholder="Buscar cliente ou #ITC..." style="width:185px;">
+                <select id="bkFilterStatus" class="form-select form-select-sm" style="width:150px;">
+                  <option value="">Todos status</option>
+                  <option value="Confirmada">Confirmada</option>
+                  <option value="Aguardando PIX">Aguardando PIX</option>
+                  <option value="Check-in feito">Check-in feito</option>
+                  <option value="Cancelada">Cancelada</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-responsive p-2 p-md-3">
+              <table class="table align-middle mb-0 small">
+                <thead>
+                  <tr class="text-secondary">
+                    <th>Voucher / Cliente</th>
+                    <th>Serviço &amp; Horário</th>
+                    <th>Origem QR</th>
+                    <th>Pagamento</th>
+                    <th>Status</th>
+                    <th class="text-end">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="bookingRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-xl-4">
+          <div class="feature-card h-100 p-3 p-md-4">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <div class="fw-semibold">QR Fixo Dinâmico</div>
+              <span id="quickQrBadge" class="badge text-bg-success">Ativo</span>
+            </div>
+            <div class="small text-secondary mb-3">Troque o destino do QR impresso sem reimprimir a placa.</div>
+
+            <label class="form-label small fw-semibold">Ponto físico</label>
+            <select id="quickQrSelect" class="form-select form-select-sm mb-2"></select>
+
+            <div class="bg-light border rounded-3 p-2 px-3 mb-2 small d-flex justify-content-between align-items-center">
+              <span class="text-break font-monospace" id="quickQrSlug">h.itacare.app/q/...</span>
+              <button type="button" class="btn btn-link btn-sm p-0 text-brand" id="btnCopyQuickLink" title="Copiar link"><i class="bi bi-clipboard"></i></button>
+            </div>
+
+            <label class="form-label small fw-semibold">Tipo de destino</label>
+            <select id="quickDestType" class="form-select form-select-sm mb-2">
+              <option value="booking">Agendamento direto de serviço</option>
+              <option value="catalog">Catálogo completo do Hub</option>
+              <option value="promo">Campanha / Oferta promocional</option>
+              <option value="whatsapp">Fallback direto no WhatsApp</option>
+            </select>
+
+            <div id="quickSvcWrap">
+              <label class="form-label small fw-semibold">Serviço / Campanha</label>
+              <select id="quickDestSvc" class="form-select form-select-sm mb-2"></select>
+            </div>
+
+            <label class="form-label small fw-semibold">UTM campaign</label>
+            <input id="quickUtm" class="form-control form-control-sm mb-3">
+
+            <div class="d-grid gap-2 mb-3">
+              <button type="button" class="btn btn-brand btn-sm fw-semibold" id="btnSaveQuickQr">
+                <i class="bi bi-check2 me-1"></i>Salvar destino do QR
+              </button>
+              <a id="btnTestQuickQr" href="/turista.html" class="btn btn-outline-dark btn-sm">
+                <i class="bi bi-phone me-1"></i>Testar como turista agora
+              </a>
+            </div>
+
+            <div class="alert alert-primary small mb-0">
+              <i class="bi bi-megaphone me-1"></i><strong>Argumento:</strong> "Placa fixa no balcão; se chover, trocamos em 5s para plano B."
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: QRS DINÂMICOS -->
+    <section id="tab-qrs" class="tab-pane-view d-none">
+      <div class="feature-card p-3 p-md-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <h2 class="h5 fw-bold mb-1">Pontos Físicos &amp; Destinos Dinâmicos</h2>
+            <p class="small text-secondary mb-0">Gerencie cada placa, balcão ou adesivo sem alterar o código impresso.</p>
+          </div>
+          <button type="button" class="btn btn-brand btn-sm" id="btnOpenNewQr2"><i class="bi bi-plus-lg me-1"></i>Adicionar Ponto QR</button>
+        </div>
+        <div class="row g-3" id="qrCardsGrid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SERVIÇOS & AGENDA -->
+    <section id="tab-services" class="tab-pane-view d-none">
+      <div class="row g-3">
+        <div class="col-lg-7">
+          <div class="feature-card p-3 p-md-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <h2 class="h5 fw-bold mb-1">Catálogo de Serviços &amp; Preços</h2>
+                <p class="small text-secondary mb-0">Edite preço, sinal PIX e capacidade por horário.</p>
+              </div>
+              <button type="button" class="btn btn-brand btn-sm" id="btnOpenNewSvc"><i class="bi bi-plus-lg me-1"></i>Novo Serviço</button>
+            </div>
+            <div id="servicesList" class="d-flex flex-column gap-3"></div>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="feature-card p-3 p-md-4 mb-3">
+            <h2 class="h5 fw-bold mb-1">Grade de Disponibilidade</h2>
+            <p class="small text-secondary mb-3">Clique em um horário para bloquear ou liberar vagas (reflete imediatamente na tela do Turista).</p>
+
+            <div class="row g-2 mb-3">
+              <div class="col-7">
+                <select id="agendaSvcSelect" class="form-select form-select-sm"></select>
+              </div>
+              <div class="col-5">
+                <select id="agendaDateSelect" class="form-select form-select-sm"></select>
+              </div>
+            </div>
+            <div class="row g-2" id="agendaSlotGrid"></div>
+          </div>
+
+          <div class="feature-card p-3 p-md-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="fw-semibold"><i class="bi bi-google me-2 text-brand"></i>Google Calendar</div>
+              <span class="badge text-bg-success" id="gcalBadge">Conectado (Simulado)</span>
+            </div>
+            <p class="small text-secondary mb-2" id="gcalDesc">Sincronizando FreeBusy e criando eventos automáticos em <strong>agenda@surftiririca.com.br</strong>.</p>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-sm btn-outline-secondary" id="btnSyncGcal"><i class="bi bi-arrow-repeat me-1"></i>Sincronizar agora</button>
+              <button type="button" class="btn btn-sm btn-outline-dark" id="btnToggleGcal">Alternar status</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: QUADRO DE ROADMAP -->
+    <section id="tab-roadmap" class="tab-pane-view d-none">
+      <div class="feature-card p-3 p-md-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3 pb-3 border-bottom">
+          <div>
+            <div class="section-label mb-1">Evolução do Produto no Próprio Quadro</div>
+            <h2 class="h4 fw-bold mb-1">Roadmap &amp; Futuras Features</h2>
+            <p class="small text-secondary mb-0">Mostre ao parceiro o que já opera no piloto e capture votos ou novos pedidos direto no quadro.</p>
+          </div>
+          <a href="/index.html#roadmap" class="btn btn-sm btn-outline-secondary"><i class="bi bi-box-arrow-up-right me-1"></i>Ver na Home</a>
+        </div>
+        <div id="roadmapBoardPartner"></div>
+      </div>
+    </section>
+
+    <footer class="footer d-flex flex-wrap justify-content-between gap-2 pt-4 mt-4 border-top">
+      <div>Hub Conversão Itacaré • Painel do Parceiro (Demo conectada)</div>
+      <div class="d-flex gap-3">
+        <a href="/" class="text-decoration-none text-secondary">Início</a>
+        <a href="/turista.html" class="text-decoration-none text-secondary">Turista</a>
+        <a href="/qr.html" class="text-decoration-none text-secondary">QR Físico</a>
+        <a href="/crm.html" class="text-decoration-none text-secondary">CRM</a>
+      </div>
+    </footer>
   </main>
 
-  <div class="toast-container position-fixed bottom-0 end-0 p-3"><div id="toast" class="toast align-items-center text-bg-dark border-0"><div class="d-flex"><div class="toast-body" id="toastMsg"></div><button class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div></div></div>
+  <!-- Modal Novo QR -->
+  <div class="modal fade" id="newQrModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header border-bottom">
+          <h5 class="modal-title fw-bold">Novo Ponto QR Físico</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="newQrForm">
+          <div class="modal-body">
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Nome do local *</label>
+              <input type="text" class="form-control" name="name" required placeholder="Ex.: Quarto 08 Pousada Sol">
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Canal</label>
+                <select class="form-select form-select-sm" name="channel">
+                  <option>Balcão Pousada</option>
+                  <option>Recepção</option>
+                  <option>Quarto</option>
+                  <option>Placa Externa</option>
+                  <option>Mesa / Bar</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Comissão (%)</label>
+                <input type="number" class="form-control form-control-sm" name="commissionPct" value="10" min="0" max="50">
+              </div>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Parceiro indicador</label>
+              <input type="text" class="form-control form-control-sm" name="partnerName" placeholder="Ex.: Pousada Sol">
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Destino inicial</label>
+              <select class="form-select form-select-sm" name="destinationServiceId" id="newQrSvcSelect"></select>
+            </div>
+          </div>
+          <div class="modal-footer border-top">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-brand btn-sm">Criar QR</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Novo Serviço -->
+  <div class="modal fade" id="newSvcModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header border-bottom">
+          <h5 class="modal-title fw-bold">Nova Experiência / Serviço</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="newSvcForm">
+          <div class="modal-body">
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Nome do serviço *</label>
+              <input type="text" class="form-control" name="name" required placeholder="Ex.: Aula de Stand Up Paddle">
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Categoria</label>
+                <select class="form-select form-select-sm" name="category">
+                  <option>Experiência</option>
+                  <option>Passeio</option>
+                  <option>Náutico</option>
+                  <option>Gastronomia</option>
+                  <option>Transfer</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Duração</label>
+                <input type="text" class="form-control form-control-sm" name="duration" value="90 min">
+              </div>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-4">
+                <label class="form-label small fw-semibold">Preço (R$)</label>
+                <input type="number" class="form-control form-control-sm" name="price" value="150" min="10">
+              </div>
+              <div class="col-4">
+                <label class="form-label small fw-semibold">Sinal PIX (R$)</label>
+                <input type="number" class="form-control form-control-sm" name="deposit" value="40" min="0">
+              </div>
+              <div class="col-4">
+                <label class="form-label small fw-semibold">Vagas/horário</label>
+                <input type="number" class="form-control form-control-sm" name="capacity" value="4" min="1">
+              </div>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Local de encontro</label>
+              <input type="text" class="form-control form-control-sm" name="location" value="Praia da Concha">
+            </div>
+            <div>
+              <label class="form-label small fw-semibold">Descrição curta</label>
+              <textarea class="form-control form-control-sm" name="description" rows="2">Inclui equipamento completo e instrutor local.</textarea>
+            </div>
+          </div>
+          <div class="modal-footer border-top">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-brand btn-sm">Criar serviço</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="toast" class="toast align-items-center text-bg-dark border-0">
+      <div class="d-flex">
+        <div class="toast-body" id="toastMsg"></div>
+        <button class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-let scans=37, bookings=8, rev=240;
-function fmtConv(){return ((bookings/scans)*100).toFixed(1)+'%';}
-function renderKpis(){kScans.textContent=scans;kBookings.textContent=bookings;kConv.textContent=fmtConv();kRev.textContent='R$ '+rev;}
-function toast(msg){toastMsg.textContent=msg;bootstrap.Toast.getOrCreateInstance(document.getElementById('toast'),{delay:2200}).show();}
-function saveQr(){qrStatus.textContent='Atualizado agora';toast('Destino do QR atualizado sem trocar a peça física.');}
-function simulateScan(){scans+=3;const places=['Balcão','Praia','Recepção','Quarto'];if(Math.random()>0.45){bookings+=1;rev+=30;const names=['Lucas Lima','Beatriz Rocha','Camila Souza','Pedro Alves'];const slots=['08:00','11:00','15:00','16:30'];const tr=document.createElement('tr');const pl=place.value||'Pousada Vila Mar';tr.innerHTML=`<td class="fw-medium">${names[Math.floor(Math.random()*names.length)]}</td><td>${slots[Math.floor(Math.random()*slots.length)]}</td><td>${pl}</td><td><span class="badge bg-light text-dark">${places[Math.floor(Math.random()*places.length)]}</span></td><td><span class="badge text-bg-success">Confirmada</span></td>`;rows.prepend(tr);toast('Novo scan convertido em reserva!');}else{toast('3 novos scans registrados.');}renderKpis();}
-renderKpis();
-</script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="/qr-gen.js"></script>
+  <script src="/hub-store.js"></script>
+  <script>
+    let activeTab = 'overview';
+    let selectedQuickSlug = null;
+    let roadmapCtrl = null;
+
+    function toast(msg) {
+      document.getElementById('toastMsg').textContent = msg;
+      bootstrap.Toast.getOrCreateInstance(document.getElementById('toast'), { delay: 2400 }).show();
+    }
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.tab-pane-view').forEach((el) => el.classList.add('d-none'));
+      document.getElementById('tab-' + tabName).classList.remove('d-none');
+      document.querySelectorAll('#workspaceTabs .nav-link').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
+      });
+      if (tabName === 'roadmap' && roadmapCtrl) {
+        roadmapCtrl.refresh();
+      }
+    }
+
+    function statusBadgeClass(st) {
+      if (st === 'Confirmada') return 'text-bg-success';
+      if (st === 'Check-in feito') return 'text-bg-primary';
+      if (st === 'Aguardando PIX') return 'text-bg-warning';
+      return 'text-bg-secondary';
+    }
+
+    function renderOverview() {
+      const state = HubStore.load();
+      const m = HubStore.getMetrics(state);
+
+      document.getElementById('kScans').textContent = m.totalScans;
+      document.getElementById('kActiveQrs').textContent = m.activeQrs;
+      document.getElementById('kBookings').textContent = m.totalBookings;
+      document.getElementById('kPendingHint').textContent = `${m.pendingCount} aguardando PIX`;
+      document.getElementById('kConv').textContent = m.conversionPct + '%';
+      document.getElementById('kRev').textContent = HubStore.formatBRL(m.depositRevenue);
+      document.getElementById('kProj').textContent = HubStore.formatBRL(m.projectedTotal);
+
+      // Funil
+      const funnelSteps = [
+        { label: '1. Scans no QR físico', val: m.totalScans, pct: 100 },
+        { label: '2. Página carregada', val: m.totalViews, pct: m.totalScans ? Math.round((m.totalViews / m.totalScans) * 100) : 0 },
+        { label: '3. Início de checkout', val: m.totalCheckouts, pct: m.totalScans ? Math.round((m.totalCheckouts / m.totalScans) * 100) : 0 },
+        { label: '4. Reservas válidas', val: m.totalBookings, pct: m.totalScans ? Math.round((m.totalBookings / m.totalScans) * 100) : 0 }
+      ];
+      document.getElementById('funnelWrap').innerHTML = funnelSteps
+        .map(
+          (f) => `
+          <div>
+            <div class="d-flex justify-content-between small mb-1">
+              <span class="fw-medium">${f.label}</span>
+              <span><strong>${f.val}</strong> <span class="text-secondary">(${f.pct}%)</span></span>
+            </div>
+            <div class="funnel-bar"><div class="funnel-fill" style="width:${Math.min(100, f.pct)}%"></div></div>
+          </div>
+        `
+        )
+        .join('');
+
+      // Ranking por origem física
+      const originRows = state.qrCodes
+        .map((q) => {
+          const qBookings = state.bookings.filter((b) => b.qrSlug === q.slug && b.status !== 'Cancelada');
+          const rev = qBookings.reduce((a, b) => a + Number(b.total || 0), 0);
+          const comm = Math.round((rev * (q.commissionPct || 0)) / 100);
+          const conv = q.scans ? ((qBookings.length / q.scans) * 100).toFixed(1) : '0.0';
+          return { q, count: qBookings.length, conv, comm };
+        })
+        .sort((a, b) => b.count - a.count || b.q.scans - a.q.scans);
+
+      document.getElementById('originRankingRows').innerHTML = originRows
+        .map(
+          ({ q, count, conv, comm }) => `
+          <tr>
+            <td class="fw-medium">${HubStore.escapeHtml(q.name)}</td>
+            <td><span class="badge bg-light text-dark border">${HubStore.escapeHtml(q.channel)}</span></td>
+            <td class="text-end">${q.scans}</td>
+            <td class="text-end fw-semibold">${count}</td>
+            <td class="text-end text-brand fw-semibold">${conv}%</td>
+            <td class="text-end">${q.commissionPct ? HubStore.formatBRL(comm) + ` <span class="text-secondary">(${q.commissionPct}%)</span>` : '<span class="text-secondary">Próprio</span>'}</td>
+          </tr>
+        `
+        )
+        .join('');
+
+      // Tabela de reservas
+      const search = (document.getElementById('bkSearch').value || '').trim().toLowerCase();
+      const filterSt = document.getElementById('bkFilterStatus').value;
+      const filteredBookings = state.bookings.filter((b) => {
+        const matchSt = !filterSt || b.status === filterSt;
+        const matchTxt =
+          !search ||
+          b.customerName.toLowerCase().includes(search) ||
+          b.voucherCode.toLowerCase().includes(search) ||
+          (b.notes || '').toLowerCase().includes(search);
+        return matchSt && matchTxt;
+      });
+
+      const tbody = document.getElementById('bookingRows');
+      if (filteredBookings.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-secondary py-4">Nenhuma reserva encontrada neste filtro.</td></tr>';
+      } else {
+        tbody.innerHTML = filteredBookings
+          .map((b) => {
+            const svc = HubStore.getService(state, b.serviceId);
+            const qr = HubStore.getQr(state, b.qrSlug);
+            const waClean = String(b.customerWa || '').replace(/\D/g, '');
+            const waHref = waClean ? `https://wa.me/55${waClean}?text=${encodeURIComponent(`Olá ${b.customerName}! Sobre sua reserva #${b.voucherCode} (${svc.shortName}) às ${b.slot}.`)}` : '#';
+
+            return `
+              <tr>
+                <td>
+                  <div class="fw-semibold">${HubStore.escapeHtml(b.customerName)}</div>
+                  <div class="text-secondary" style="font-size:.73rem">#${HubStore.escapeHtml(b.voucherCode)} • ${b.qty} pessoa(s)</div>
+                </td>
+                <td>
+                  <div class="fw-medium">${HubStore.escapeHtml(svc.shortName || svc.name)}</div>
+                  <div class="text-secondary" style="font-size:.73rem">${HubStore.escapeHtml(HubStore.getDateLabel(b.dateKey))} • <strong>${b.slot}</strong></div>
+                </td>
+                <td>
+                  <div>${HubStore.escapeHtml(qr.name)}</div>
+                  <div class="text-secondary" style="font-size:.72rem">${HubStore.escapeHtml(qr.channel)}</div>
+                </td>
+                <td>
+                  <div class="fw-semibold">${HubStore.formatBRL(b.deposit)} <span class="text-secondary fw-normal">/ ${HubStore.formatBRL(b.total)}</span></div>
+                  <div class="text-secondary" style="font-size:.72rem">${HubStore.escapeHtml(b.paymentMethod)}</div>
+                </td>
+                <td><span class="badge ${statusBadgeClass(b.status)}">${HubStore.escapeHtml(b.status)}</span></td>
+                <td class="text-end text-nowrap">
+                  ${
+                    b.status === 'Aguardando PIX'
+                      ? `<button class="btn btn-xs btn-outline-success py-0 px-2 me-1" data-bk-act="confirm" data-bk-id="${b.id}" title="Confirmar PIX"><i class="bi bi-check2"></i></button>`
+                      : ''
+                  }
+                  ${
+                    b.status === 'Confirmada'
+                      ? `<button class="btn btn-xs btn-outline-primary py-0 px-2 me-1" data-bk-act="checkin" data-bk-id="${b.id}" title="Fazer Check-in"><i class="bi bi-person-check"></i></button>`
+                      : ''
+                  }
+                  ${
+                    waClean
+                      ? `<a href="${waHref}" target="_blank" class="btn btn-xs btn-outline-success py-0 px-2 me-1" title="WhatsApp"><i class="bi bi-whatsapp"></i></a>`
+                      : ''
+                  }
+                  ${
+                    b.status !== 'Cancelada'
+                      ? `<button class="btn btn-xs btn-outline-danger py-0 px-2" data-bk-act="cancel" data-bk-id="${b.id}" title="Cancelar e liberar vaga"><i class="bi bi-x-lg"></i></button>`
+                      : ''
+                  }
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      tbody.querySelectorAll('[data-bk-act]').forEach((btn) => {
+        btn.onclick = () => {
+          const id = btn.getAttribute('data-bk-id');
+          const act = btn.getAttribute('data-bk-act');
+          if (act === 'confirm') {
+            HubStore.updateBookingStatus(id, 'Confirmada');
+            toast('Pagamento PIX confirmado!');
+          } else if (act === 'checkin') {
+            HubStore.updateBookingStatus(id, 'Check-in feito');
+            toast('Check-in registrado com sucesso.');
+          } else if (act === 'cancel') {
+            HubStore.updateBookingStatus(id, 'Cancelada');
+            toast('Reserva cancelada e vagas liberadas na agenda.');
+          }
+          renderAll();
+        };
+      });
+
+      renderQuickQrPanel(state);
+    }
+
+    function renderQuickQrPanel(state) {
+      if (!selectedQuickSlug || !state.qrCodes.some((q) => q.slug === selectedQuickSlug)) {
+        selectedQuickSlug = state.qrCodes[0].slug;
+      }
+      const qSel = document.getElementById('quickQrSelect');
+      qSel.innerHTML = state.qrCodes
+        .map((q) => `<option value="${HubStore.escapeHtml(q.slug)}">${HubStore.escapeHtml(q.name)}</option>`)
+        .join('');
+      qSel.value = selectedQuickSlug;
+
+      const sSel = document.getElementById('quickDestSvc');
+      sSel.innerHTML = state.services
+        .map((s) => `<option value="${HubStore.escapeHtml(s.id)}">${HubStore.escapeHtml(s.name)}</option>`)
+        .join('');
+
+      const qr = HubStore.getQr(state, selectedQuickSlug);
+      document.getElementById('quickQrSlug').textContent = `h.itacare.app/q/${qr.slug}`;
+      document.getElementById('quickQrBadge').textContent = qr.active ? 'Ativo' : 'Pausado';
+      document.getElementById('quickQrBadge').className = 'badge ' + (qr.active ? 'text-bg-success' : 'text-bg-secondary');
+      document.getElementById('quickDestType').value = qr.destinationType;
+      document.getElementById('quickDestSvc').value = qr.destinationServiceId;
+      document.getElementById('quickUtm').value = qr.utmCampaign;
+      document.getElementById('quickSvcWrap').classList.toggle(
+        'd-none',
+        qr.destinationType === 'catalog' || qr.destinationType === 'whatsapp'
+      );
+      document.getElementById('btnTestQuickQr').href = `/turista.html?qr=${encodeURIComponent(qr.slug)}`;
+    }
+
+    function renderQrCards() {
+      const state = HubStore.load();
+      const grid = document.getElementById('qrCardsGrid');
+      grid.innerHTML = state.qrCodes
+        .map((q) => {
+          const svc = HubStore.getService(state, q.destinationServiceId);
+          return `
+            <div class="col-md-6 col-xl-3">
+              <div class="border rounded-4 p-3 h-100 d-flex flex-column bg-white">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <div>
+                    <div class="fw-bold small">${HubStore.escapeHtml(q.name)}</div>
+                    <div class="text-secondary" style="font-size:.73rem">${HubStore.escapeHtml(q.channel)} • ${HubStore.escapeHtml(q.partnerName)}</div>
+                  </div>
+                  <div class="form-check form-switch m-0">
+                    <input class="form-check-input" type="checkbox" ${q.active ? 'checked' : ''} data-qr-toggle="${q.slug}" title="Ativar/Pausar QR">
+                  </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-3 my-2">
+                  <div class="qr-frame p-2" data-qr-svg="${q.slug}"></div>
+                  <div class="small">
+                    <div><strong>${q.scans}</strong> scans</div>
+                    <div><strong>${q.checkouts}</strong> checkouts</div>
+                    <div class="text-secondary">Comissão: <strong>${q.commissionPct}%</strong></div>
+                  </div>
+                </div>
+
+                <div class="mb-2 mt-auto">
+                  <label class="form-label text-secondary mb-1" style="font-size:.72rem">Destino ativo</label>
+                  <select class="form-select form-select-sm mb-1" data-qr-dest="${q.slug}">
+                    <option value="booking" ${q.destinationType === 'booking' ? 'selected' : ''}>Agendamento direto</option>
+                    <option value="catalog" ${q.destinationType === 'catalog' ? 'selected' : ''}>Catálogo completo</option>
+                    <option value="promo" ${q.destinationType === 'promo' ? 'selected' : ''}>Campanha promocional</option>
+                    <option value="whatsapp" ${q.destinationType === 'whatsapp' ? 'selected' : ''}>Fallback WhatsApp</option>
+                  </select>
+                  <select class="form-select form-select-sm ${q.destinationType === 'catalog' || q.destinationType === 'whatsapp' ? 'd-none' : ''}" data-qr-svc="${q.slug}">
+                    ${state.services
+                      .map((s) => `<option value="${s.id}" ${s.id === q.destinationServiceId ? 'selected' : ''}>${HubStore.escapeHtml(s.shortName || s.name)}</option>`)
+                      .join('')}
+                  </select>
+                </div>
+
+                <div class="d-flex gap-1 pt-2 border-top">
+                  <a href="/turista.html?qr=${encodeURIComponent(q.slug)}" class="btn btn-sm btn-brand flex-grow-1">Testar</a>
+                  <a href="/qr.html?qr=${encodeURIComponent(q.slug)}" class="btn btn-sm btn-outline-secondary" title="Imprimir placa"><i class="bi bi-printer"></i></a>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      grid.querySelectorAll('[data-qr-svg]').forEach((box) => {
+        const slug = box.getAttribute('data-qr-svg');
+        box.innerHTML = HubQR.svg(`https://h.itacare.app/q/${slug}`, { size: 64 });
+      });
+
+      grid.querySelectorAll('[data-qr-toggle]').forEach((sw) => {
+        sw.onchange = () => {
+          HubStore.updateQr(sw.getAttribute('data-qr-toggle'), { active: sw.checked });
+          toast(sw.checked ? 'QR reativado.' : 'QR pausado.');
+          renderAll();
+        };
+      });
+
+      grid.querySelectorAll('[data-qr-dest]').forEach((sel) => {
+        sel.onchange = () => {
+          const slug = sel.getAttribute('data-qr-dest');
+          HubStore.updateQr(slug, { destinationType: sel.value });
+          toast('Destino do QR atualizado!');
+          renderAll();
+        };
+      });
+
+      grid.querySelectorAll('[data-qr-svc]').forEach((sel) => {
+        sel.onchange = () => {
+          const slug = sel.getAttribute('data-qr-svc');
+          HubStore.updateQr(slug, { destinationServiceId: sel.value });
+          toast('Serviço do QR atualizado!');
+          renderAll();
+        };
+      });
+    }
+
+    function renderServicesAndAgenda() {
+      const state = HubStore.load();
+      const list = document.getElementById('servicesList');
+      list.innerHTML = state.services
+        .map(
+          (s) => `
+          <div class="border rounded-4 p-3 bg-white">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+              <div>
+                <span class="badge bg-brand-soft text-brand mb-1">${HubStore.escapeHtml(s.category)} • ${HubStore.escapeHtml(s.duration)}</span>
+                <div class="fw-bold">${HubStore.escapeHtml(s.name)}</div>
+                <div class="small text-secondary">${HubStore.escapeHtml(s.location)}</div>
+              </div>
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" ${s.active ? 'checked' : ''} data-svc-active="${s.id}">
+              </div>
+            </div>
+            <div class="row g-2 align-items-end">
+              <div class="col-4">
+                <label class="form-label text-secondary mb-1" style="font-size:.72rem">Preço (R$)</label>
+                <input type="number" class="form-control form-control-sm" value="${s.price}" data-svc-price="${s.id}">
+              </div>
+              <div class="col-4">
+                <label class="form-label text-secondary mb-1" style="font-size:.72rem">Sinal PIX (R$)</label>
+                <input type="number" class="form-control form-control-sm" value="${s.deposit}" data-svc-dep="${s.id}">
+              </div>
+              <div class="col-4">
+                <label class="form-label text-secondary mb-1" style="font-size:.72rem">Vagas/horário</label>
+                <input type="number" class="form-control form-control-sm" value="${s.capacity}" min="1" data-svc-cap="${s.id}">
+              </div>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+
+      list.querySelectorAll('[data-svc-active]').forEach((el) => {
+        el.onchange = () => {
+          HubStore.updateService(el.getAttribute('data-svc-active'), { active: el.checked });
+          toast('Status do serviço atualizado.');
+        };
+      });
+      list.querySelectorAll('[data-svc-price]').forEach((el) => {
+        el.onchange = () => {
+          HubStore.updateService(el.getAttribute('data-svc-price'), { price: Number(el.value || 100) });
+          toast('Preço atualizado na tela do Turista.');
+        };
+      });
+      list.querySelectorAll('[data-svc-dep]').forEach((el) => {
+        el.onchange = () => {
+          HubStore.updateService(el.getAttribute('data-svc-dep'), { deposit: Number(el.value || 30) });
+          toast('Valor do sinal atualizado.');
+        };
+      });
+      list.querySelectorAll('[data-svc-cap]').forEach((el) => {
+        el.onchange = () => {
+          HubStore.updateService(el.getAttribute('data-svc-cap'), { capacity: Math.max(1, Number(el.value || 1)) });
+          toast('Capacidade atualizada.');
+          renderAgendaGrid();
+        };
+      });
+
+      // Populate agenda selectors
+      const aSvc = document.getElementById('agendaSvcSelect');
+      const prevSvc = aSvc.value;
+      aSvc.innerHTML = state.services.map((s) => `<option value="${s.id}">${HubStore.escapeHtml(s.shortName || s.name)}</option>`).join('');
+      if (prevSvc && state.services.some((s) => s.id === prevSvc)) aSvc.value = prevSvc;
+
+      const aDate = document.getElementById('agendaDateSelect');
+      const prevDate = aDate.value;
+      aDate.innerHTML = HubStore.getDateOptions().map((d) => `<option value="${d.key}">${d.label} (${d.sub})</option>`).join('');
+      if (prevDate) aDate.value = prevDate;
+
+      renderAgendaGrid();
+
+      // Google Calendar card
+      const gcalOk = state.partner.calendarConnected;
+      document.getElementById('gcalBadge').textContent = gcalOk ? 'Conectado (Simulado)' : 'Desconectado';
+      document.getElementById('gcalBadge').className = 'badge ' + (gcalOk ? 'text-bg-success' : 'text-bg-secondary');
+      document.getElementById('gcalDesc').innerHTML = gcalOk
+        ? `Sincronizando FreeBusy e criando eventos automáticos em <strong>${HubStore.escapeHtml(state.partner.calendarEmail)}</strong> (${HubStore.escapeHtml(state.partner.lastSync)}).`
+        : 'Integração pausada. Reservas continuam funcionando pelo banco local do Hub.';
+    }
+
+    function renderAgendaGrid() {
+      const state = HubStore.load();
+      const svcId = document.getElementById('agendaSvcSelect').value || state.services[0].id;
+      const dateKey = document.getElementById('agendaDateSelect').value || 'hoje';
+      const svc = HubStore.getService(state, svcId);
+
+      const grid = document.getElementById('agendaSlotGrid');
+      grid.innerHTML = svc.slots
+        .map((sl) => {
+          const blocked = HubStore.isSlotBlocked(state, svc.id, dateKey, sl);
+          const booked = HubStore.getBookedQty(state, svc.id, dateKey, sl);
+          const rem = HubStore.getRemainingSpots(state, svc.id, dateKey, sl);
+          return `
+            <div class="col-6">
+              <button type="button" class="btn w-100 text-start p-2 border rounded-3 ${blocked ? 'btn-outline-danger bg-danger-subtle' : 'btn-light'}" data-toggle-slot="${sl}">
+                <div class="d-flex justify-content-between align-items-center">
+                  <strong class="small">${sl}</strong>
+                  <span class="badge ${blocked ? 'text-bg-danger' : 'text-bg-success'}">${blocked ? 'Bloqueado' : rem + ' livre(s)'}</span>
+                </div>
+                <div class="text-secondary" style="font-size:.7rem">${booked} reservada(s) • Clique p/ ${blocked ? 'liberar' : 'bloquear'}</div>
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+
+      grid.querySelectorAll('[data-toggle-slot]').forEach((btn) => {
+        btn.onclick = () => {
+          const slot = btn.getAttribute('data-toggle-slot');
+          const nowBlocked = HubStore.toggleSlotBlocked(svc.id, dateKey, slot);
+          toast(nowBlocked ? `Horário ${slot} bloqueado para turistas.` : `Horário ${slot} liberado novamente.`);
+          renderAgendaGrid();
+        };
+      });
+    }
+
+    function renderAll() {
+      renderOverview();
+      renderQrCards();
+      renderServicesAndAgenda();
+      if (roadmapCtrl) roadmapCtrl.refresh();
+    }
+
+    // Event bindings
+    document.querySelectorAll('#workspaceTabs .nav-link').forEach((btn) => {
+      btn.onclick = () => switchTab(btn.getAttribute('data-tab'));
+    });
+
+    document.getElementById('bkSearch').oninput = renderOverview;
+    document.getElementById('bkFilterStatus').onchange = renderOverview;
+
+    document.getElementById('quickQrSelect').onchange = (e) => {
+      selectedQuickSlug = e.target.value;
+      renderQuickQrPanel(HubStore.load());
+    };
+
+    document.getElementById('quickDestType').onchange = (e) => {
+      document.getElementById('quickSvcWrap').classList.toggle('d-none', e.target.value === 'catalog' || e.target.value === 'whatsapp');
+    };
+
+    document.getElementById('btnSaveQuickQr').onclick = () => {
+      HubStore.updateQr(selectedQuickSlug, {
+        destinationType: document.getElementById('quickDestType').value,
+        destinationServiceId: document.getElementById('quickDestSvc').value,
+        utmCampaign: document.getElementById('quickUtm').value
+      });
+      toast('Destino do QR atualizado sem reimprimir a peça física.');
+      renderAll();
+    };
+
+    document.getElementById('btnCopyQuickLink').onclick = () => {
+      const txt = 'https://' + document.getElementById('quickQrSlug').textContent;
+      navigator.clipboard && navigator.clipboard.writeText(txt);
+      toast('Link curto copiado!');
+    };
+
+    document.getElementById('agendaSvcSelect').onchange = renderAgendaGrid;
+    document.getElementById('agendaDateSelect').onchange = renderAgendaGrid;
+
+    document.getElementById('btnSyncGcal').onclick = () => {
+      const s = HubStore.load();
+      s.partner.lastSync = 'agora mesmo';
+      HubStore.save(s);
+      renderServicesAndAgenda();
+      toast('Google Calendar sincronizado (FreeBusy atualizado).');
+    };
+
+    document.getElementById('btnToggleGcal').onclick = () => {
+      const s = HubStore.load();
+      s.partner.calendarConnected = !s.partner.calendarConnected;
+      HubStore.save(s);
+      renderServicesAndAgenda();
+    };
+
+    document.getElementById('btnSimLiveScan').onclick = () => {
+      const state = HubStore.load();
+      const activeQrs = state.qrCodes.filter((q) => q.active);
+      const pickQr = activeQrs[Math.floor(Math.random() * activeQrs.length)] || state.qrCodes[0];
+      HubStore.recordScan(pickQr.slug, 1);
+      HubStore.recordView(pickQr.slug);
+
+      if (Math.random() > 0.35) {
+        const svc = HubStore.getService(state, pickQr.destinationServiceId);
+        const names = ['Beatriz Rocha', 'Rafael Teixeira', 'Camila Souza', 'Pedro Alves', 'Juliana Dias'];
+        const name = names[Math.floor(Math.random() * names.length)];
+        let created = null;
+        for (const sl of svc.slots) {
+          if (HubStore.getRemainingSpots(HubStore.load(), svc.id, 'hoje', sl) >= 1) {
+            HubStore.recordCheckoutStart(pickQr.slug);
+            const r = HubStore.createBooking({
+              serviceId: svc.id,
+              dateKey: 'hoje',
+              slot: sl,
+              qty: 1,
+              customerName: name,
+              customerWa: '(73) 99876-5432',
+              qrSlug: pickQr.slug,
+              paymentMethod: 'PIX',
+              status: 'Confirmada'
+            });
+            if (r.ok) {
+              created = r.booking;
+              break;
+            }
+          }
+        }
+        toast(created ? `Scan em "${pickQr.name}" converteu em reserva (#${created.voucherCode})!` : `Novo scan registrado em "${pickQr.name}".`);
+      } else {
+        toast(`Novo scan registrado em "${pickQr.name}".`);
+      }
+      renderAll();
+    };
+
+    function openNewQrModal() {
+      const state = HubStore.load();
+      document.getElementById('newQrSvcSelect').innerHTML = state.services
+        .map((s) => `<option value="${s.id}">${HubStore.escapeHtml(s.name)}</option>`)
+        .join('');
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('newQrModal')).show();
+    }
+    document.getElementById('btnOpenNewQr').onclick = openNewQrModal;
+    document.getElementById('btnOpenNewQr2').onclick = openNewQrModal;
+
+    document.getElementById('newQrForm').onsubmit = (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const item = HubStore.addQr({
+        name: fd.get('name'),
+        channel: fd.get('channel'),
+        commissionPct: Number(fd.get('commissionPct') || 0),
+        partnerName: fd.get('partnerName') || fd.get('name'),
+        destinationServiceId: fd.get('destinationServiceId')
+      });
+      selectedQuickSlug = item.slug;
+      bootstrap.Modal.getInstance(document.getElementById('newQrModal')).hide();
+      e.target.reset();
+      toast(`Ponto QR "${item.name}" criado!`);
+      renderAll();
+    };
+
+    document.getElementById('btnOpenNewSvc').onclick = () => {
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('newSvcModal')).show();
+    };
+
+    document.getElementById('newSvcForm').onsubmit = (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const svc = HubStore.addService({
+        name: fd.get('name'),
+        category: fd.get('category'),
+        duration: fd.get('duration'),
+        price: Number(fd.get('price')),
+        deposit: Number(fd.get('deposit')),
+        capacity: Number(fd.get('capacity')),
+        location: fd.get('location'),
+        description: fd.get('description')
+      });
+      bootstrap.Modal.getInstance(document.getElementById('newSvcModal')).hide();
+      e.target.reset();
+      toast(`Serviço "${svc.name}" adicionado ao catálogo!`);
+      renderAll();
+    };
+
+    // Mount Roadmap inside Partner Dashboard
+    roadmapCtrl = HubStore.mountRoadmapBoard('roadmapBoardPartner');
+
+    // Deep-link hash support (#roadmap, #qrs, #services)
+    if (window.location.hash) {
+      const h = window.location.hash.replace('#', '');
+      if (['overview', 'qrs', 'services', 'roadmap'].includes(h)) {
+        switchTab(h);
+      }
+    }
+
+    window.addEventListener('storage', renderAll);
+    renderAll();
+  </script>
 </body>
 </html>
